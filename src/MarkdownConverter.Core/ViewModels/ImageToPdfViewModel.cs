@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,6 +18,27 @@ namespace MarkdownConverter.ViewModels
         private bool _isProcessing;
 
         public ObservableCollection<ImageItemViewModel> Images { get; } = new ObservableCollection<ImageItemViewModel>();
+
+        public bool HasImages => Images.Count > 0;
+        public bool IsEmpty => Images.Count == 0;
+        public bool HasSelection => Images.Any(i => i.IsSelected);
+        public bool HasSingleSelection => Images.Count(i => i.IsSelected) == 1;
+
+        public double SelectedRotationDegrees
+        {
+            get => Images.FirstOrDefault(i => i.IsSelected)?.RotationDegrees ?? 0;
+            set
+            {
+                var selected = Images.Where(i => i.IsSelected).ToList();
+                if (selected.Count != 1)
+                {
+                    return;
+                }
+
+                selected[0].RotationDegrees = value;
+                OnPropertyChanged(nameof(SelectedRotationDegrees));
+            }
+        }
 
         public string StatusText
         {
@@ -41,18 +63,23 @@ namespace MarkdownConverter.ViewModels
         public RelayCommand ClearAllCommand { get; }
         public RelayCommand MoveUpCommand { get; }
         public RelayCommand MoveDownCommand { get; }
+        public RelayCommand RotateLeftCommand { get; }
+        public RelayCommand RotateRightCommand { get; }
         public AsyncRelayCommand CombineToPdfCommand { get; }
 
         public ImageToPdfViewModel(ImageToPdfService imageToPdfService, IUiPlatformServices platformServices)
         {
             _imageToPdfService = imageToPdfService;
             _platformServices = platformServices;
+            Images.CollectionChanged += Images_CollectionChanged;
 
             BrowseImagesCommand = new AsyncRelayCommand(BrowseImagesAsync, () => !IsProcessing);
             RemoveSelectedCommand = new RelayCommand(_ => RemoveSelected(), _ => !IsProcessing && Images.Any(i => i.IsSelected));
             ClearAllCommand = new RelayCommand(_ => ClearAll(), _ => !IsProcessing && Images.Count > 0);
             MoveUpCommand = new RelayCommand(_ => MoveUp(), _ => CanMoveUp());
             MoveDownCommand = new RelayCommand(_ => MoveDown(), _ => CanMoveDown());
+            RotateLeftCommand = new RelayCommand(_ => RotateSelected(-90), _ => !IsProcessing && HasSelection);
+            RotateRightCommand = new RelayCommand(_ => RotateSelected(90), _ => !IsProcessing && HasSelection);
             CombineToPdfCommand = new AsyncRelayCommand(CombineToPdfAsync, () => !IsProcessing && Images.Count > 0);
         }
 
@@ -63,7 +90,19 @@ namespace MarkdownConverter.ViewModels
             ClearAllCommand.RaiseCanExecuteChanged();
             MoveUpCommand.RaiseCanExecuteChanged();
             MoveDownCommand.RaiseCanExecuteChanged();
+            RotateLeftCommand.RaiseCanExecuteChanged();
+            RotateRightCommand.RaiseCanExecuteChanged();
             CombineToPdfCommand.RaiseCanExecuteChanged();
+        }
+
+        private void Images_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            OnPropertyChanged(nameof(HasImages));
+            OnPropertyChanged(nameof(IsEmpty));
+            OnPropertyChanged(nameof(HasSelection));
+            OnPropertyChanged(nameof(HasSingleSelection));
+            OnPropertyChanged(nameof(SelectedRotationDegrees));
+            RaiseCommandStates();
         }
 
         public void HookItemPropertyChanged(ImageItemViewModel item)
@@ -76,6 +115,15 @@ namespace MarkdownConverter.ViewModels
         {
             if (e.PropertyName == nameof(ImageItemViewModel.IsSelected))
             {
+                OnPropertyChanged(nameof(HasSelection));
+                OnPropertyChanged(nameof(HasSingleSelection));
+                OnPropertyChanged(nameof(SelectedRotationDegrees));
+                RaiseCommandStates();
+            }
+
+            if (e.PropertyName == nameof(ImageItemViewModel.RotationDegrees))
+            {
+                OnPropertyChanged(nameof(SelectedRotationDegrees));
                 RaiseCommandStates();
             }
         }
@@ -156,6 +204,46 @@ namespace MarkdownConverter.ViewModels
             RaiseCommandStates();
         }
 
+        private void RotateSelected(double deltaDegrees)
+        {
+            var selected = Images.Where(i => i.IsSelected).ToList();
+            if (selected.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var item in selected)
+            {
+                item.RotateBy(deltaDegrees);
+            }
+
+            StatusText = selected.Count == 1
+                ? $"Rotated {selected[0].FileName} to {selected[0].RotationDegrees:0}°."
+                : $"Rotated {selected.Count} images by {deltaDegrees:0}°.";
+
+            OnPropertyChanged(nameof(SelectedRotationDegrees));
+            RaiseCommandStates();
+        }
+
+        public void MoveItem(ImageItemViewModel source, ImageItemViewModel target)
+        {
+            if (IsProcessing || ReferenceEquals(source, target))
+            {
+                return;
+            }
+
+            int sourceIndex = Images.IndexOf(source);
+            int targetIndex = Images.IndexOf(target);
+            if (sourceIndex < 0 || targetIndex < 0 || sourceIndex == targetIndex)
+            {
+                return;
+            }
+
+            Images.Move(sourceIndex, targetIndex);
+            StatusText = $"Moved {source.FileName} to position {targetIndex + 1}.";
+            RaiseCommandStates();
+        }
+
         private async Task CombineToPdfAsync()
         {
             try
@@ -173,7 +261,9 @@ namespace MarkdownConverter.ViewModels
 
                 await Task.Run(() =>
                 {
-                    _imageToPdfService.CombineImagesToPdf(Images.Select(i => i.FilePath), outputPath);
+                    _imageToPdfService.CombineImagesToPdf(
+                        Images.Select(i => (i.FilePath, i.RotationDegrees)),
+                        outputPath);
                 });
 
                 StatusText = $"Saved PDF to: {outputPath}";

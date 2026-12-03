@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
+        xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
         x:Class="MarkdownConverter.Desktop.UI.ImageToPdfWindow"
         mc:Ignorable="d"
         Width="1040"
@@ -63,7 +64,7 @@
         </Border>
 
         <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center" Margin="16,0,16,0">
-          <TextBlock Text="Combine to PDF" FontSize="20" FontWeight="SemiBold" />
+          <TextBlock Text="Combine Images to PDF" FontSize="20" FontWeight="SemiBold" />
           <TextBlock Text="Combine multiple images into a single PDF document" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
         </StackPanel>
 
@@ -73,12 +74,34 @@
 
     <!-- Main Content -->
     <Border Grid.Row="1" Classes="card" Margin="0,16,0,12" Padding="16">
-      <Grid RowDefinitions="Auto,*">
-        <TextBlock Grid.Row="0" Text="{Binding Images.Count, StringFormat='{}Total Images: {0}'}" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
-        <TextBlock Grid.Row="0" Text="No images selected." IsVisible="{Binding !Images.Count}" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
+      <Grid RowDefinitions="Auto,Auto,*">
+        <TextBlock Grid.Row="0" Text="{Binding Images.Count, StringFormat='{}Total Images: {0}'}" IsVisible="{Binding HasImages}" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
+        <TextBlock Grid.Row="0" Text="No images selected." IsVisible="{Binding IsEmpty}" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
         <TextBlock Grid.Row="0" Text="Processing..." IsVisible="{Binding IsProcessing}" HorizontalAlignment="Right" Margin="0,0,0,12" />
 
-        <ScrollViewer Grid.Row="1">
+        <Border Grid.Row="1" Classes="subtle" Padding="12" Margin="0,0,0,12" IsVisible="{Binding HasSelection}">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <TextBlock Grid.Column="0" Text="Rotation" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <Slider Grid.Column="1"
+                    Margin="12,0"
+                    Minimum="0"
+                    Maximum="359"
+                    TickFrequency="15"
+                    Value="{Binding SelectedRotationDegrees}"
+                    IsEnabled="{Binding HasSingleSelection}" />
+            <TextBlock Grid.Column="2"
+                       Margin="0,0,12,0"
+                       Text="{Binding SelectedRotationDegrees, StringFormat='{}{0:0}°'}"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+              <Button Content="Rotate -90°" Command="{Binding RotateLeftCommand}" />
+              <Button Content="Rotate +90°" Command="{Binding RotateRightCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2">
           <ItemsControl ItemsSource="{Binding Images}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -87,10 +110,32 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="8" Margin="8" Padding="8" Background="{DynamicResource PanelAltBrush}" Width="220">
+                <Border BorderBrush="{DynamicResource StrokeBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="8"
+                        Padding="8"
+                        Background="{DynamicResource PanelAltBrush}"
+                        Width="220"
+                        DragDrop.AllowDrop="True"
+                        PointerPressed="ImageCard_PointerPressed"
+                        PointerMoved="ImageCard_PointerMoved"
+                        DragDrop.DragOver="ImageCard_DragOver"
+                        DragDrop.Drop="ImageCard_Drop">
                   <StackPanel Spacing="8">
                     <TextBlock Text="{Binding FileName}" HorizontalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                    <Image Source="{Binding UiThumbnail}" Height="200" Stretch="Uniform" />
+                    <Image Source="{Binding UiThumbnail}"
+                           Height="200"
+                           Stretch="Uniform"
+                           RenderTransformOrigin="50%,50%">
+                      <Image.RenderTransform>
+                        <media:RotateTransform Angle="{Binding RotationDegrees}" />
+                      </Image.RenderTransform>
+                    </Image>
+                    <TextBlock Text="{Binding RotationDegrees, StringFormat='{}Rotation: {0:0}°'}"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               FontSize="12" />
                     <CheckBox Content="Select" IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" />
                   </StackPanel>
                 </Border>
