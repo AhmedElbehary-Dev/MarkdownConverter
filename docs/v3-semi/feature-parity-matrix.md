@@ -1,0 +1,19 @@
+# Feature parity matrix
+
+Baseline behavior to retain when routes are moved. “Present” is based on code inspection; it does not imply end-to-end validation.
+
+| Capability | Baseline status | Evidence / gap | Direction |
+|---|---|---|---|
+| Markdown PDF/DOCX/XLSX | Present | Core pipeline and `MainViewModel`; harness covers basic XLSX and PDF-or-dependency-error case only. | Preserve options, batch behavior, overwrite and output path semantics. |
+| Multi-file/drag and drop | Present | Desktop main window and view model. | Preserve validation, ordering and per-file outcomes. |
+| Quick Paste/history | Present | Core view model/storage plus tray/window. | Preserve clipboard, persistence schema/path, search/load/delete/export. |
+| PDF page editing | Present | Core editor service/view model and separate window. | Preserve all page operations; review thumbnail ownership/disposal. |
+| Image-to-PDF | Present | Service/view model/window; formats above. | Preserve picker filters, ordering and output; assess rotate/reorder changes from old branch. |
+| PDF compression | Present | Service/view model/window. Ghostscript preferred, raster fallback may lose semantics. | Preserve presets and save/replace behavior; surface actual fallback. |
+| Tray/lifecycle | Present | Main window hides on close, tray has show/Quick Paste/exit; minimized startup support. | Preserve close vs explicit exit and unavailable-tray behavior. |
+| About/updater | Present | About window and update service. | Preserve version/update function; review network disclosure and verification. |
+| Settings | Partial/unclear | No coherent settings workspace found. | Audit before proposing new settings UI. |
+| Metadata Viewer/Cleaner | Absent | No engine or metadata services found. | Defer to approved engine spike. |
+| Central navigation/breadcrumb/state | Absent on clean baseline | Separate windows, no hosted tool-view navigation. Old branch has partial navigation state. | Implement only after shell design approval. |
+
+See baseline harness limits in `phase-0-report.md`; no capability should be advertised as fully tested based only on this matrix.

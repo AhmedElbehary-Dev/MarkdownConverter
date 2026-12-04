@@ -1,0 +1,224 @@
+<ursa:UrsaWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
+                 xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+                 xmlns:local="using:MarkdownConverter.UiSpike"
+                 x:Class="MarkdownConverter.UiSpike.MainWindow"
+                 Title="MarkdownConverter Pro · UI Spike"
+                 Width="1060" Height="660" MinWidth="1060" MaxWidth="1060"
+                 MinHeight="660" MaxHeight="660" CanResize="False"
+                 WindowStartupLocation="CenterScreen" Background="{DynamicResource AppBackground}">
+  <Grid ColumnDefinitions="238,*" Background="{DynamicResource AppBackground}">
+    <!-- Persistent navigation -->
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,*,Auto" Margin="14,14,12,12">
+        <Grid ColumnDefinitions="38,*" Margin="2,0,2,18">
+          <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource AccentSurface}" BorderBrush="#514879" BorderThickness="1">
+            <TextBlock Text="M" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentHover}"/>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="MarkdownConverter" FontSize="14" FontWeight="Bold"/>
+            <TextBlock Text="DESKTOP PRODUCTIVITY" FontSize="9" LetterSpacing="0.8" Classes="muted"/>
+          </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="NavigationList">
+            <TextBlock Text="WORKSPACE" Classes="groupLabel"/>
+            <Button Tag="overview" Classes="navItem active" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/overview.svg" Width="19" Height="19"/><TextBlock Text="Overview"/></StackPanel></Button>
+            <Button Tag="markdown" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/markdown.svg" Width="19" Height="19"/><TextBlock Text="Markdown Converter"/></StackPanel></Button>
+            <Button Tag="quickpaste" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/quickpaste.svg" Width="19" Height="19"/><TextBlock Text="Quick Paste"/></StackPanel></Button>
+            <Button Tag="imagepdf" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/image.svg" Width="19" Height="19"/><TextBlock Text="Image to PDF"/></StackPanel></Button>
+            <Border Height="1" Background="{DynamicResource Stroke}" Margin="7,9"/>
+            <TextBlock Text="PDF TOOLS" Classes="groupLabel"/>
+            <Button Tag="compressor" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/compress.svg" Width="19" Height="19"/><TextBlock Text="PDF Compressor"/></StackPanel></Button>
+            <Button Tag="pdfeditor" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/pdf-editor.svg" Width="19" Height="19"/><TextBlock Text="PDF Editor"/></StackPanel></Button>
+            <Border Height="1" Background="{DynamicResource Stroke}" Margin="7,9"/>
+            <TextBlock Text="IMAGE TOOLS" Classes="groupLabel"/>
+            <Button Tag="metadata-viewer" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/search.svg" Width="19" Height="19"/><TextBlock Text="Metadata Viewer"/></StackPanel></Button>
+            <Button Tag="metadata-cleaner" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/shield-check.svg" Width="19" Height="19"/><TextBlock Text="Metadata Cleaner"/></StackPanel></Button>
+            <Border Height="1" Background="{DynamicResource Stroke}" Margin="7,9"/>
+            <TextBlock Text="LIBRARY" Classes="groupLabel"/>
+            <Button Tag="history" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/history.svg" Width="19" Height="19"/><TextBlock Text="History"/></StackPanel></Button>
+            <Button Tag="settings" Classes="navItem" Click="Navigate_Click"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/settings.svg" Width="19" Height="19"/><TextBlock Text="Settings"/></StackPanel></Button>
+          </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="2" Spacing="10" Margin="0,10,0,0">
+          <Border Background="#1A2826" BorderBrush="#29443C" BorderThickness="1" CornerRadius="9" Padding="10,9">
+            <Grid ColumnDefinitions="20,*"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/offline.svg" Width="16" Height="16" VerticalAlignment="Top"/><StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="LOCAL PROCESSING" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Success}"/><TextBlock Text="Files stay on this device." Classes="secondary" FontSize="11" TextWrapping="Wrap"/></StackPanel></Grid>
+          </Border>
+          <TextBlock Text="VERSION 2.1.1" FontSize="9" Classes="muted" Margin="3,0"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Workspace pages -->
+    <Grid Grid.Column="1" Margin="22,16,22,14">
+      <Grid x:Name="OverviewPage" RowDefinitions="Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,1,0,14">
+          <StackPanel Spacing="3">
+            <TextBlock Text="Welcome to MarkdownConverter" Classes="pageTitle"/>
+            <TextBlock Text="Your everyday tools, together in one private workspace." Classes="secondary" FontSize="13"/>
+          </StackPanel>
+          <Border Grid.Column="1" Background="{DynamicResource PanelRaised}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="9,6" VerticalAlignment="Top">
+            <StackPanel Orientation="Horizontal" Spacing="6"><svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/offline.svg" Width="15" Height="15"/><TextBlock Text="LOCAL &amp; PRIVATE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Success}" VerticalAlignment="Center"/></StackPanel>
+          </Border>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+          <TextBlock Text="Your tools" Classes="sectionTitle"/>
+          <TextBlock Grid.Column="1" Text="6 tools" Classes="secondary" FontSize="11" VerticalAlignment="Center"/>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" RowDefinitions="*,*">
+          <local:ToolCard x:Name="MarkdownCard" Grid.Row="0" Grid.Column="0" Margin="5"
+                          IconSource="avares://MarkdownConverter.UiSpike/Assets/markdown.svg" IconSurface="#29253E"
+                          Title="Markdown Converter" Description="Export Markdown files to PDF, Word, or Excel."/>
+          <local:ToolCard Grid.Row="0" Grid.Column="1" Margin="5"
+                          IconSource="avares://MarkdownConverter.UiSpike/Assets/quickpaste.svg" IconSurface="#1F3038"
+                          Title="Quick Paste" Description="Write, save, export, and revisit notes."/>
+          <local:ToolCard Grid.Row="0" Grid.Column="2" Margin="5"
+                          IconSource="avares://MarkdownConverter.UiSpike/Assets/image.svg" IconSurface="#20342E"
+                          Title="Image to PDF" Description="Arrange images and combine them into a PDF."/>
+          <local:ToolCard Grid.Row="1" Grid.Column="0" Margin="5"
+                          IconSource="avares://MarkdownConverter.UiSpike/Assets/compress.svg" IconSurface="#342D22"
+                          Title="PDF Compressor" Description="Reduce PDF file size with available options."/>
+          <local:ToolCard Grid.Row="1" Grid.Column="1" Margin="5"
+                          IconSource="avares://MarkdownConverter.UiSpike/Assets/search.svg" IconSurface="#31283A"
+                          Title="Metadata Viewer" Description="Image metadata inspection is not available yet." IsAvailable="False"/>
+          <local:ToolCard Grid.Row="1" Grid.Column="2" Margin="5"
+                          IconSource="avares://MarkdownConverter.UiSpike/Assets/shield-check.svg" IconSurface="#26332F"
+                          Title="Metadata Cleaner" Description="Image metadata cleaning is not available yet." IsAvailable="False"/>
+        </Grid>
+        <Border Grid.Row="3" Classes="panel" Padding="12,9" Margin="5,10,5,0">
+          <Grid ColumnDefinitions="24,*">
+            <svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/offline.svg" Width="18" Height="18" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="Privacy stays local" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="Your files stay on this device during conversion." Classes="secondary" FontSize="11"/></StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <Grid x:Name="ConverterPage" IsVisible="False" RowDefinitions="Auto,Auto,200,*,58">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="quiet" Content="Overview" Click="ShowOverview" AutomationProperties.Name="Back to overview"/>
+            <TextBlock Text="/" Classes="muted" VerticalAlignment="Center"/>
+            <TextBlock Text="Markdown Converter" FontSize="12" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Border Grid.Column="1" Background="{DynamicResource AccentSurface}" BorderBrush="#514879" BorderThickness="1" CornerRadius="7" Padding="8,4" VerticalAlignment="Center">
+            <TextBlock Text="UI SPIKE · DEMO DATA" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentHover}"/>
+          </Border>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+          <StackPanel Spacing="2"><TextBlock Text="Markdown Converter" Classes="pageTitle"/><TextBlock Text="Prepare Markdown files for export." Classes="secondary" FontSize="12"/></StackPanel>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+            <TextBlock Text="Preview state · simulated" Classes="muted" FontSize="10" HorizontalAlignment="Right"/>
+            <ComboBox x:Name="PreviewStatePicker" Classes="previewSelector" SelectionChanged="PreviewStateChanged" AutomationProperties.Name="Preview state"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- File import and conversion settings -->
+        <Grid Grid.Row="2" ColumnDefinitions="1.12*,*">
+          <Border Classes="dropZone" Margin="0,0,8,0" Padding="16">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="7">
+              <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource AccentSurface}" HorizontalAlignment="Center">
+                <svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/folder-open.svg" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock Text="Drop Markdown files here" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+              <TextBlock Text=".md and .markdown · multi-file export" Classes="secondary" FontSize="11" HorizontalAlignment="Center"/>
+              <Button Classes="secondary" Content="Add demo files" Click="AddDemoFiles" AutomationProperties.Name="Add demonstration files"/>
+              <TextBlock Text="No local files are read in this preview." Classes="muted" FontSize="10" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" Classes="panel" Padding="10,8">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+              <Grid ColumnDefinitions="*,Auto" Margin="1,0,0,4">
+                <TextBlock Text="Conversion settings" FontWeight="SemiBold" FontSize="13"/>
+                <svg:Svg Grid.Column="1" Source="avares://MarkdownConverter.UiSpike/Assets/settings.svg" Width="17" Height="17"/>
+              </Grid>
+              <TextBlock Grid.Row="1" Text="OUTPUT FORMAT" Classes="fieldLabel" Margin="1,1,0,3"/>
+              <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="4">
+                <RadioButton GroupName="Format" Classes="formatChoice" Content="PDF" IsChecked="True" MinWidth="62"/>
+                <RadioButton GroupName="Format" Classes="formatChoice" Content="Word" MinWidth="62"/>
+                <RadioButton GroupName="Format" Classes="formatChoice" Content="Excel" MinWidth="62"/>
+              </StackPanel>
+              <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="0,6,0,4">
+                <TextBlock Text="OUTPUT FOLDER" Classes="fieldLabel" VerticalAlignment="Center" Margin="1,0,8,0"/>
+                <ComboBox Grid.Column="1" Classes="folderSelector" SelectedIndex="0" AutomationProperties.Name="Demonstration output folder">
+                  <ComboBoxItem Content="Documents\MarkdownConverter"/>
+                  <ComboBoxItem Content="Desktop\Converted"/>
+                  <ComboBoxItem Content="Downloads\Converted"/>
+                </ComboBox>
+              </Grid>
+              <StackPanel Grid.Row="4" Spacing="0" Margin="0,1,0,0">
+                <CheckBox Content="Open after convert" IsChecked="True"/>
+                <CheckBox Content="Overwrite existing files"/>
+                <CheckBox Content="Preserve folder structure" IsChecked="True"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- Bounded selected-file queue -->
+        <Border Grid.Row="3" Classes="panel" Margin="0,10,0,10" Padding="10">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="1,0,0,8">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Selected files" Classes="sectionTitle" FontSize="14"/>
+                <Border Background="{DynamicResource PanelRaised}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="7" Padding="6,1">
+                  <TextBlock x:Name="FileCountText" Text="0" FontSize="11" FontWeight="SemiBold"/>
+                </Border>
+                <TextBlock Text="DEMO FILES" Classes="muted" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
+              </StackPanel>
+              <Button Grid.Column="1" Classes="quiet" Content="Add files" Click="AddDemoFiles" AutomationProperties.Name="Add demonstration files to list"/>
+              <Button Grid.Column="2" Classes="quiet" Content="Clear all" Click="ClearDemoFiles"/>
+              <Button Grid.Column="3" Classes="quiet" Content="Reset preview" Click="ResetPreview"/>
+            </Grid>
+            <Border Grid.Row="1" Background="{DynamicResource PanelInset}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+              <Grid>
+                <StackPanel x:Name="EmptyFilesPanel" IsVisible="True" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="5">
+                  <TextBlock Text="No files selected" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center"/>
+                  <TextBlock Text="Add demonstration files to preview the queue." Classes="secondary" FontSize="12" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <ScrollViewer Classes="fileScroll" IsVisible="False" x:Name="FileListScroll">
+                  <ItemsControl x:Name="FileList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{DynamicResource PanelBackground}" CornerRadius="7" Margin="3,2" Padding="8,6">
+                          <Grid ColumnDefinitions="26,*,Auto">
+                            <svg:Svg Path="avares://MarkdownConverter.UiSpike/Assets/markdown.svg" Width="18" Height="18" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                              <TextBlock Text="{Binding SizeLabel}" Classes="secondary" FontSize="10"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Classes="quiet" Content="Remove" Tag="{Binding}" Click="RemoveDemoFile" AutomationProperties.Name="Remove demonstration file"/>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- Persistent operation status and action -->
+        <Border Grid.Row="4" Classes="panel" Padding="10,7">
+          <Grid ColumnDefinitions="*,190,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock x:Name="OperationStatusText" Text="Add files to prepare a conversion." FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="OperationStateNote" Text="Demo workspace · no conversion will run." Classes="secondary" FontSize="10"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center" Spacing="4">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Text="PROGRESS" Classes="muted" FontSize="9" FontWeight="Bold"/><TextBlock x:Name="ProgressLabel" Grid.Column="1" Text="—" Classes="secondary" FontSize="10"/></Grid>
+              <ProgressBar x:Name="OperationProgress" Minimum="0" Maximum="100" Value="0" Height="5"/>
+            </StackPanel>
+            <Button x:Name="ConvertButton" Grid.Column="2" Classes="primary" Content="Simulate conversion" MinWidth="154" Click="SimulateConversion" IsEnabled="False"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</ursa:UrsaWindow>
+
+
