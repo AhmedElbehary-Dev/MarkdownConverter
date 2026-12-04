@@ -4,16 +4,19 @@ using MarkdownConverter.ViewModels;
 
 namespace MarkdownConverter.Desktop.UI
 {
-    public partial class QuickPasteWindow : Window
+    public partial class QuickPasteView : UserControl, System.IDisposable
     {
-        public QuickPasteWindow()
+        public QuickPasteView()
         {
             AvaloniaXamlLoader.Load(this);
         }
 
-        public QuickPasteWindow(QuickPasteViewModel viewModel) : this()
+        public QuickPasteView(QuickPasteViewModel viewModel) : this()
         {
             DataContext = viewModel;
         }
+
+        public void Dispose() => (DataContext as System.IDisposable)?.Dispose();
     }
 }
+

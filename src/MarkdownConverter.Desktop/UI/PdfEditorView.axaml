@@ -1,70 +1,13 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
-        x:Class="MarkdownConverter.Desktop.UI.PdfEditorWindow"
-        mc:Ignorable="d"
-        Width="1040"
-        Height="720"
-        MinWidth="900"
-        MinHeight="600"
-        Title="PDF Editor - Markdown Converter Pro"
-        Icon="avares://MarkdownConverter.Desktop/Assets/md_converter.ico"
-        Background="{DynamicResource AppBgBrush}"
-        WindowStartupLocation="CenterOwner">
+        xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+        x:Class="MarkdownConverter.Desktop.UI.PdfEditorView"
+        mc:Ignorable="d">
   
-  <Window.Styles>
-    <Style Selector="TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    </Style>
 
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="14" />
-    </Style>
-
-    <Style Selector="Border.subtle">
-      <Setter Property="Background" Value="{DynamicResource PanelAltBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
-    </Style>
-
-    <Style Selector="Button">
-      <Setter Property="Background" Value="{DynamicResource PanelInsetBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12,8" />
-    </Style>
-
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="#091318" />
-      <Setter Property="BorderBrush" Value="#34D2D9" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    
-    <Style Selector="CheckBox">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="ListBox">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBoxItem">
-      <Setter Property="Padding" Value="8" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Margin" Value="4" />
-    </Style>
-    <Style Selector="ListBoxItem:selected">
-      <Setter Property="Background" Value="{DynamicResource PanelInsetBrush}" />
-    </Style>
-  </Window.Styles>
 
   <Panel>
   <Grid RowDefinitions="Auto,*,Auto" Margin="18">
@@ -91,11 +34,10 @@
     <!-- Main Content -->
     <Border Grid.Row="1" Classes="card" Margin="0,16,0,12" Padding="16">
       <Grid RowDefinitions="Auto,*">
-        <TextBlock Grid.Row="0" Text="{Binding FilePath}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
-        <TextBlock Grid.Row="0" Text="No file selected." IsVisible="{Binding !FilePath.Length}" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
+        <TextBlock Grid.Row="0" Text="{Binding FilePath}" IsVisible="{Binding HasFile}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
         <TextBlock Grid.Row="0" Text="Loading pages..." IsVisible="{Binding IsLoading}" HorizontalAlignment="Right" Margin="0,0,0,12" />
 
-        <ScrollViewer Grid.Row="1">
+        <ScrollViewer Grid.Row="1" IsVisible="{Binding HasFile}">
           <ItemsControl ItemsSource="{Binding Pages}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -115,6 +57,27 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
+
+        <StackPanel Grid.Row="1"
+                    IsVisible="{Binding !HasFile}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+          <Border Classes="subtle" Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center">
+            <svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/pdf-editor.svg" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="Open a PDF to start editing" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="Pages will appear here. Select pages to remove, extract, duplicate, reorder, or replace them."
+                     Foreground="{DynamicResource TextSecondaryBrush}"
+                     TextWrapping="Wrap"
+                     TextAlignment="Center"
+                     MaxWidth="460" />
+          <Button Content="Open PDF"
+                  Classes="primary"
+                  Command="{Binding BrowsePdfCommand}"
+                  HorizontalAlignment="Center"
+                  Margin="0,4,0,0" />
+        </StackPanel>
       </Grid>
     </Border>
 
@@ -126,7 +89,7 @@
           <TextBlock Text="{Binding ExportSuccessMessage}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
         </StackPanel>
         
-        <StackPanel Grid.Column="1" Spacing="12">
+        <StackPanel Grid.Column="1" Spacing="12" IsVisible="{Binding HasFile}">
           <!-- Selection Actions -->
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Content="Delete Selected" Command="{Binding DeleteSelectedPagesCommand}" IsEnabled="{Binding !IsExporting}" />
@@ -177,4 +140,4 @@
       </Border>
     </Grid>
   </Panel>
-</Window>
+</UserControl>

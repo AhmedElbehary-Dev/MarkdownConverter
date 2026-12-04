@@ -50,15 +50,12 @@ public class TrayIconViewModel
 
     private void OpenQuickPaste()
     {
-        ShowWindow(); // Ensure main window is visible first
         if (GetMainWindow() is MainWindow mainWin)
         {
-            var services = new AvaloniaUiPlatformServices(() => mainWin);
-            var storage = new MarkdownConverter.Services.QuickPasteStorageService();
-            var vm = new MarkdownConverter.ViewModels.QuickPasteViewModel(
-                new MarkdownConverter.Converters.ConversionService(), services, storage);
-            var qpWindow = new UI.QuickPasteWindow(vm);
-            qpWindow.Show(mainWin);
+            mainWin.NavigateFromTray("quickpaste");
+            mainWin.Show();
+            mainWin.WindowState = WindowState.Normal;
+            mainWin.Activate();
         }
     }
 

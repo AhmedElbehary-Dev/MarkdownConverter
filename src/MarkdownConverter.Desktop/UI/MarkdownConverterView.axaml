@@ -1,0 +1,229 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="using:MarkdownConverter.Desktop.Converters"
+        xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
+        x:Class="MarkdownConverter.Desktop.UI.MarkdownConverterView"
+        mc:Ignorable="d">
+  <UserControl.Resources>
+    <conv:BooleanNegationConverter x:Key="BoolNot" />
+    <conv:StatusKindToBrushConverter x:Key="StatusBrush" />
+    <conv:ToastKindToBrushConverter x:Key="ToastBrush" />
+  </UserControl.Resources>
+
+
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="12">
+    <Grid Grid.Row="1" Margin="0,10,0,8" ColumnDefinitions="*,18,344">
+      <DockPanel Grid.Column="0">
+        <!-- Bottom Card: Progress and Options -->
+        <Border DockPanel.Dock="Bottom" Classes="card" Padding="16">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Progress" FontWeight="SemiBold" FontSize="15" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Progress, StringFormat={}{0:0}%}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         FontWeight="SemiBold" />
+            </Grid>
+
+            <ProgressBar Grid.Row="1"
+                         Minimum="0"
+                         Maximum="100"
+                         Value="{Binding Progress}"
+                         Height="12"
+                         Margin="0,8,0,0" />
+
+            <TextBlock Grid.Row="2"
+                       Text="{Binding OutputFilePath}"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       Margin="0,8,0,0"
+                       IsVisible="{Binding HasOutputFilePath}" />
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+              <Button Content="Copy Output Path" Command="{Binding CopyOutputCommand}" />
+              <Button Content="Open Output Folder" Command="{Binding OpenOutputFolderCommand}" />
+            </StackPanel>
+
+            <WrapPanel Grid.Row="4" Orientation="Horizontal" Margin="0,8,0,0">
+              <CheckBox Content="Open after convert" IsChecked="{Binding OpenAfterConvert}" Margin="0,0,12,8" />
+              <CheckBox Content="Overwrite existing" IsChecked="{Binding OverwriteIfExists}" Margin="0,0,12,8" />
+              <CheckBox Content="Preserve structure" IsChecked="{Binding PreserveStructure}" Margin="0,0,12,8" />
+            </WrapPanel>
+
+            <Border Grid.Row="5" Classes="subtle" Margin="0,8,0,0" Padding="8">
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="Ready to convert selected markdown to the chosen format."
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           MaxWidth="180"
+                           FontSize="12" />
+                <Button Grid.Column="1" Content="Clear" Classes="flat" Command="{Binding ClearCommand}" Margin="8,0,0,0" />
+                <Button Grid.Column="2" Content="Convert" Classes="primary" Command="{Binding ConvertCommand}" Margin="8,0,0,0" />
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- Top Card: Drop Zone (Fills remaining space) -->
+        <Border x:Name="DropZone"
+                Margin="0,0,0,8"
+                Classes="card"
+                Padding="14"
+                IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNot}}"
+                Tapped="DropZone_Tapped"
+                DragDrop.AllowDrop="True"
+                DragDrop.DragOver="DropZone_DragOver"
+                DragDrop.DragLeave="DropZone_DragLeave"
+                DragDrop.Drop="DropZone_Drop">
+          <Grid RowDefinitions="Auto,*">
+            <!-- Top: Drop instructions (always visible) -->
+            <StackPanel Grid.Row="0" Spacing="8" HorizontalAlignment="Center">
+              <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center">
+                <Border Classes="subtle" Width="54" Height="54" CornerRadius="14" HorizontalAlignment="Center">
+                  <TextBlock Text="MD"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             FontWeight="Bold"
+                             Foreground="{DynamicResource AccentStrongBrush}" />
+                </Border>
+                <!-- File count badge (visible only when multiple files selected) -->
+                <Border Grid.Column="1"
+                        IsVisible="{Binding HasMultipleFiles}"
+                        Background="{DynamicResource AccentBrush}"
+                        CornerRadius="12"
+                        Padding="8,4"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Top"
+                        HorizontalAlignment="Left">
+                  <TextBlock Text="{Binding SelectedFileCount}"
+                             Foreground="#FFFFFF"
+                             FontWeight="Bold"
+                             FontSize="12"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Border>
+              </Grid>
+
+              <TextBlock Text="Drop markdown files here"
+                         FontWeight="SemiBold"
+                         FontSize="16"
+                         HorizontalAlignment="Center" />
+              <TextBlock Text=".md or .markdown (multi-select supported)"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Center" />
+              <Button Content="Browse"
+                      Classes="primary"
+                      Command="{Binding BrowseCommand}"
+                      HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Bottom: File path or file list -->
+            <ScrollViewer Grid.Row="1" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="4">
+                <!-- Single file: show path text -->
+                <TextBlock Text="{Binding SelectedFilesDisplayText}"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           MaxWidth="520"
+                           IsVisible="{Binding !HasMultipleFiles}" />
+
+                <!-- Multiple files: show a compact list with remove buttons -->
+                <ItemsControl ItemsSource="{Binding SelectedFiles}"
+                              IsVisible="{Binding HasMultipleFiles}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="#1A2029"
+                              CornerRadius="6"
+                              Padding="8,4"
+                              Margin="0,2">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding}"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                     VerticalAlignment="Center"
+                                     TextTrimming="CharacterEllipsis"
+                                     FontSize="12" />
+                          <Button Grid.Column="1"
+                                  Content="✕"
+                                  Classes="flat"
+                                  Padding="4,2"
+                                  FontSize="10"
+                                  MinWidth="0"
+                                  MinHeight="0"
+                                  Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).RemoveFileCommand}"
+                                  CommandParameter="{Binding}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+
+      </DockPanel>
+
+      <Border Grid.Column="2" Classes="card" Padding="16">
+        <DockPanel>
+          <!-- Pinned to bottom -->
+          <Border DockPanel.Dock="Bottom" Classes="subtle" Padding="12">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Advanced Features" FontWeight="SemiBold" />
+              <TextBlock Text="• Drag &amp; drop .md files directly" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="• Bulk browse files and folders" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="• Instant copy and open output" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="• Real-time progress monitoring" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="• PDF, Word, and Excel support"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <!-- Top content fills the remaining top area natively -->
+          <StackPanel Spacing="14">
+            <Border Background="#1F2631" CornerRadius="10" Padding="10,8">
+              <TextBlock Text="Conversion Options" FontWeight="SemiBold" FontSize="16" />
+            </Border>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Output Format" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding Formats}"
+                        SelectedValue="{Binding SelectedFormat}"
+                        SelectedValueBinding="{Binding Value}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Output Folder" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBox Text="{Binding OutputFolder}" />
+              <Button Content="Browse Folder"
+                      Command="{Binding BrowseOutputFolderCommand}"
+                      HorizontalAlignment="Left" />
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2"
+            IsVisible="{Binding IsToastVisible}"
+            Background="{Binding ToastKind, Converter={StaticResource ToastBrush}}"
+            BorderBrush="{DynamicResource StrokeBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="12,8"
+            HorizontalAlignment="Right">
+      <TextBlock Text="{Binding ToastMessage}" Foreground="White" />
+    </Border>
+  </Grid>
+</UserControl>

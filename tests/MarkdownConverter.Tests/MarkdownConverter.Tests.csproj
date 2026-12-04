@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MarkdownConverter.Core\MarkdownConverter.Core.csproj" />
+    <ProjectReference Include="..\..\src\MarkdownConverter.Desktop\MarkdownConverter.Desktop.csproj" />
   </ItemGroup>
 
   <ItemGroup>

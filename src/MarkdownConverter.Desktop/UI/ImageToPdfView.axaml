@@ -1,59 +1,14 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
         xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
-        x:Class="MarkdownConverter.Desktop.UI.ImageToPdfWindow"
-        mc:Ignorable="d"
-        Width="1040"
-        Height="720"
-        MinWidth="900"
-        MinHeight="600"
-        Title="Combine Images to PDF - Markdown Converter Pro"
-        Icon="avares://MarkdownConverter.Desktop/Assets/md_converter.ico"
-        Background="{DynamicResource AppBgBrush}"
-        WindowStartupLocation="CenterOwner">
+        xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+        x:Class="MarkdownConverter.Desktop.UI.ImageToPdfView"
+        mc:Ignorable="d">
   
-  <Window.Styles>
-    <Style Selector="TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    </Style>
 
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="14" />
-    </Style>
-
-    <Style Selector="Border.subtle">
-      <Setter Property="Background" Value="{DynamicResource PanelAltBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
-    </Style>
-
-    <Style Selector="Button">
-      <Setter Property="Background" Value="{DynamicResource PanelInsetBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12,8" />
-    </Style>
-
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="#091318" />
-      <Setter Property="BorderBrush" Value="#34D2D9" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    
-    <Style Selector="CheckBox">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    </Style>
-  </Window.Styles>
 
   <Grid RowDefinitions="Auto,*,Auto" Margin="18">
     <!-- Header -->
@@ -101,7 +56,7 @@
           </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="2">
+        <ScrollViewer Grid.Row="2" IsVisible="{Binding HasImages}">
           <ItemsControl ItemsSource="{Binding Images}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -143,6 +98,27 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
+
+        <StackPanel Grid.Row="2"
+                    IsVisible="{Binding IsEmpty}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+          <Border Classes="subtle" Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center">
+            <svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/image.svg" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="Add images to create a PDF" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="Select one or more images, then arrange and rotate them before combining."
+                     Foreground="{DynamicResource TextSecondaryBrush}"
+                     TextWrapping="Wrap"
+                     TextAlignment="Center"
+                     MaxWidth="420" />
+          <Button Content="Select Images"
+                  Classes="primary"
+                  Command="{Binding BrowseImagesCommand}"
+                  HorizontalAlignment="Center"
+                  Margin="0,4,0,0" />
+        </StackPanel>
       </Grid>
     </Border>
 
@@ -151,7 +127,7 @@
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Grid.Column="0" Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
         
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasImages}">
           <!-- Selection Actions -->
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Content="Move Up" Command="{Binding MoveUpCommand}" />
@@ -165,4 +141,5 @@
       </Grid>
     </Border>
   </Grid>
-</Window>
+</UserControl>
+

@@ -9,16 +9,19 @@ using System.Runtime.InteropServices;
 using MarkdownConverter.Models;
 using System.Collections.Specialized;
 using System;
+using Avalonia.Controls.Primitives;
 
 namespace MarkdownConverter.Desktop.UI
 {
-    public partial class PdfEditorWindow : Window
+    public partial class PdfEditorView : UserControl, IDisposable
     {
-        public PdfEditorWindow()
+        public Action<string>? NavigationRequested { get; set; }
+
+        public PdfEditorView()
         {
             InitializeComponent();
             
-            var platformServices = new AvaloniaUiPlatformServices(() => this);
+            var platformServices = new AvaloniaUiPlatformServices(() => TopLevel.GetTopLevel(this) as Window);
             var pdfEditorService = new PdfEditorService();
             var viewModel = new PdfEditorViewModel(pdfEditorService, platformServices);
             
@@ -29,6 +32,15 @@ namespace MarkdownConverter.Desktop.UI
 
         private void Pages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
+            if (e.OldItems != null)
+            {
+                foreach (PdfPageViewModel item in e.OldItems)
+                {
+                    (item.UiThumbnail as IDisposable)?.Dispose();
+                    item.UiThumbnail = null;
+                }
+            }
+
             if (e.NewItems != null)
             {
                 foreach (PdfPageViewModel item in e.NewItems)
@@ -93,14 +105,28 @@ namespace MarkdownConverter.Desktop.UI
 
         private void CombineImages_Click(object? sender, RoutedEventArgs e)
         {
-            var window = new ImageToPdfWindow();
-            window.Show(this);
+            NavigationRequested?.Invoke("imagepdf");
         }
 
         private void Compressor_Click(object? sender, RoutedEventArgs e)
         {
-            var window = new PdfCompressorWindow();
-            window.Show(this);
+            NavigationRequested?.Invoke("compressor");
+        }
+
+        public void Dispose()
+        {
+            if (DataContext is not PdfEditorViewModel viewModel)
+            {
+                return;
+            }
+
+            viewModel.Pages.CollectionChanged -= Pages_CollectionChanged;
+            foreach (var page in viewModel.Pages)
+            {
+                (page.UiThumbnail as IDisposable)?.Dispose();
+                page.UiThumbnail = null;
+            }
         }
     }
 }
+

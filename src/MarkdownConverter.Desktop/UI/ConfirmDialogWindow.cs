@@ -20,7 +20,7 @@ public sealed class ConfirmDialogWindow : Window
         CanResize = true;
         Title = "Update Available";
         
-        var accent = new SolidColorBrush(Color.Parse("#18AEB6"));
+        var accent = new SolidColorBrush(Color.Parse("#917EFF"));
 
         var okButton = new Button
         {

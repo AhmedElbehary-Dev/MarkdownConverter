@@ -12,7 +12,7 @@ using System.Collections.Generic;
 
 namespace MarkdownConverter.ViewModels
 {
-    public class QuickPasteViewModel : ViewModelBase
+    public class QuickPasteViewModel : ViewModelBase, IDisposable
     {
         private readonly IUiPlatformServices _uiPlatformServices;
         private readonly ConversionService _conversionService;
@@ -67,6 +67,11 @@ namespace MarkdownConverter.ViewModels
         {
             await LoadHistoryAsync();
             await CheckClipboardForAutoFillAsync();
+        }
+
+        public void Dispose()
+        {
+            _toastTimer.Dispose();
         }
 
         public string Title

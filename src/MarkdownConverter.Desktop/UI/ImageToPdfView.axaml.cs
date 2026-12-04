@@ -9,19 +9,20 @@ using MarkdownConverter.ViewModels;
 using System;
 using System.Collections.Specialized;
 using System.Linq;
+using Avalonia.Controls.Primitives;
 
 namespace MarkdownConverter.Desktop.UI
 {
-    public partial class ImageToPdfWindow : Window
+    public partial class ImageToPdfView : UserControl, IDisposable
     {
         private Point? _dragStartPoint;
         private ImageItemViewModel? _dragSourceItem;
 
-        public ImageToPdfWindow()
+        public ImageToPdfView()
         {
             InitializeComponent();
             
-            var platformServices = new AvaloniaUiPlatformServices(() => this);
+            var platformServices = new AvaloniaUiPlatformServices(() => TopLevel.GetTopLevel(this) as Window);
             var imageToPdfService = new ImageToPdfService();
             var viewModel = new ImageToPdfViewModel(imageToPdfService, platformServices);
             
@@ -32,6 +33,15 @@ namespace MarkdownConverter.Desktop.UI
 
         private void Images_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
+            if (e.OldItems != null)
+            {
+                foreach (ImageItemViewModel item in e.OldItems)
+                {
+                    (item.UiThumbnail as IDisposable)?.Dispose();
+                    item.UiThumbnail = null;
+                }
+            }
+
             if (e.NewItems != null)
             {
                 foreach (ImageItemViewModel item in e.NewItems)
@@ -146,5 +156,21 @@ namespace MarkdownConverter.Desktop.UI
 
             return !string.Equals(sourcePath, targetItem.FilePath, StringComparison.OrdinalIgnoreCase);
         }
+
+        public void Dispose()
+        {
+            if (DataContext is not ImageToPdfViewModel viewModel)
+            {
+                return;
+            }
+
+            viewModel.Images.CollectionChanged -= Images_CollectionChanged;
+            foreach (var image in viewModel.Images)
+            {
+                (image.UiThumbnail as IDisposable)?.Dispose();
+                image.UiThumbnail = null;
+            }
+        }
     }
 }
+

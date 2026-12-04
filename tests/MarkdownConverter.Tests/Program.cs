@@ -1,4 +1,5 @@
 using MarkdownConverter.Converters;
+using MarkdownConverter.Desktop;
 using MarkdownConverter.Platform;
 using MarkdownConverter.ViewModels;
 using System;
@@ -25,6 +26,8 @@ internal static class Program
         await RunAsync(nameof(ConvertCommand_PdfConversion_ProducesFileOrDependencyError), ConvertCommand_PdfConversion_ProducesFileOrDependencyError);
         await RunAsync(nameof(Render_DeepEmphasisDelimiters_DoesNotThrowDepthLimit), Render_DeepEmphasisDelimiters_DoesNotThrowDepthLimit);
         await RunAsync(nameof(BaselineScaffold_FoldersExist), BaselineScaffold_FoldersExist);
+        await RunAsync(nameof(WorkspaceNavigationState_PreservesHistoryAndIgnoresRepeatedRoute), WorkspaceNavigationState_PreservesHistoryAndIgnoresRepeatedRoute);
+        await RunAsync(nameof(WorkspaceNavigationState_TruncatesForwardHistoryAfterBranch), WorkspaceNavigationState_TruncatesForwardHistoryAfterBranch);
 
         Console.WriteLine();
         if (Failures.Any())
@@ -242,6 +245,34 @@ internal static class Program
         Assert(Directory.Exists(Path.Join(root, "tests", "Baselines")), "tests/Baselines should exist.");
         Assert(Directory.Exists(Path.Join(root, "tests", "Fixtures")), "tests/Fixtures should exist.");
         Assert(File.Exists(Path.Join(root, "tests", "Baselines", "README.md")), "Baseline README scaffold should exist.");
+        return Task.CompletedTask;
+    }
+
+    private static Task WorkspaceNavigationState_PreservesHistoryAndIgnoresRepeatedRoute()
+    {
+        var navigation = new WorkspaceNavigationState();
+        Assert(navigation.Navigate("overview"), "First route should be recorded.");
+        Assert(!navigation.Navigate("overview"), "Repeated current route should be idempotent.");
+        Assert(navigation.Navigate("markdown"), "A different route should be recorded.");
+        Assert(navigation.Navigate("quickpaste"), "A later route should be recorded.");
+        Assert(navigation.CanGoBack, "Back should be available after multiple routes.");
+        Assert(navigation.GoBack(), "Back should move to the previous route.");
+        Assert(navigation.CurrentRoute == "markdown", "Back should restore the previous route.");
+        Assert(navigation.History.Count == 3, "Back should preserve forward navigation history.");
+        return Task.CompletedTask;
+    }
+
+    private static Task WorkspaceNavigationState_TruncatesForwardHistoryAfterBranch()
+    {
+        var navigation = new WorkspaceNavigationState();
+        navigation.Navigate("overview");
+        navigation.Navigate("markdown");
+        navigation.Navigate("quickpaste");
+        navigation.GoBack();
+        Assert(navigation.Navigate("imagepdf"), "A new route should be accepted after Back.");
+        Assert(navigation.History.SequenceEqual(new[] { "overview", "markdown", "imagepdf" }),
+            "Navigating from an earlier route should discard the old forward branch.");
+        Assert(navigation.CurrentRoute == "imagepdf", "The branched route should be current.");
         return Task.CompletedTask;
     }
 

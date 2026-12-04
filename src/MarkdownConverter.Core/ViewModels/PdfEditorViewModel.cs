@@ -28,8 +28,16 @@ namespace MarkdownConverter.ViewModels
         public string FilePath
         {
             get => _filePath;
-            set => SetProperty(ref _filePath, value);
+            set
+            {
+                if (SetProperty(ref _filePath, value))
+                {
+                    OnPropertyChanged(nameof(HasFile));
+                }
+            }
         }
+
+        public bool HasFile => !string.IsNullOrWhiteSpace(FilePath);
 
         public bool IsLoading
         {

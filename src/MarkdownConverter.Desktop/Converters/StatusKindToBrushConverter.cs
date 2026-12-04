@@ -9,9 +9,9 @@ namespace MarkdownConverter.Desktop.Converters;
 public sealed class StatusKindToBrushConverter : IValueConverter
 {
     private static readonly IBrush Neutral = Brushes.Gray;
-    private static readonly IBrush Info = new SolidColorBrush(Color.Parse("#2563EB"));
-    private static readonly IBrush Success = new SolidColorBrush(Color.Parse("#15803D"));
-    private static readonly IBrush Error = new SolidColorBrush(Color.Parse("#B91C1C"));
+    private static readonly IBrush Info = new SolidColorBrush(Color.Parse("#A596FF"));
+    private static readonly IBrush Success = new SolidColorBrush(Color.Parse("#70D4AA"));
+    private static readonly IBrush Error = new SolidColorBrush(Color.Parse("#F08D98"));
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

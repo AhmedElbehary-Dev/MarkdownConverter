@@ -1,366 +1,132 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:conv="using:MarkdownConverter.Desktop.Converters"
-        xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
-        x:Class="MarkdownConverter.Desktop.MainWindow"
-        mc:Ignorable="d"
-        Width="980"
-        Height="700"
-        MinWidth="840"
-        MinHeight="620"
-        Title="Markdown Converter Pro"
-        Icon="avares://MarkdownConverter.Desktop/Assets/md_converter.ico"
-        Background="{DynamicResource AppBgBrush}"
-        WindowStartupLocation="CenterScreen">
-  <Window.Resources>
-    <conv:BooleanNegationConverter x:Key="BoolNot" />
-    <conv:StatusKindToBrushConverter x:Key="StatusBrush" />
-    <conv:ToastKindToBrushConverter x:Key="ToastBrush" />
-  </Window.Resources>
+<ursa:UrsaWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
+                 xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+                 x:Class="MarkdownConverter.Desktop.MainWindow"
+                 Title="Markdown Converter Pro"
+                 Icon="avares://MarkdownConverter.Desktop/Assets/md_converter.ico"
+                 Width="1100" Height="720"
+                 MinWidth="900" MinHeight="580"
+                 CanResize="True"
+                 WindowStartupLocation="CenterScreen"
+                 Background="{DynamicResource AppBackground}">
+  <Grid ColumnDefinitions="238,*" RowDefinitions="36,*" Background="{DynamicResource AppBackground}">
+    <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
+               Text="Markdown Converter Pro"
+               Margin="18,0,120,0"
+               VerticalAlignment="Center"
+               FontSize="12"
+               Classes="muted"
+               IsHitTestVisible="False" />
+    <Border Grid.Column="0"
+            Grid.Row="1"
+            Background="{DynamicResource SidebarBackground}"
+            BorderBrush="{DynamicResource Stroke}"
+            BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,*,Auto" Margin="14,16,12,12">
+        <Grid ColumnDefinitions="38,*" Margin="2,0,2,16">
+          <Border Width="34" Height="34" CornerRadius="9"
+                  Background="{DynamicResource AccentSurface}"
+                  BorderBrush="#514879" BorderThickness="1">
+            <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png"
+                   Width="24" Height="24" Stretch="Uniform" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="MarkdownConverter" FontSize="14" FontWeight="Bold" />
+            <TextBlock Text="DESKTOP PRODUCTIVITY" FontSize="9" LetterSpacing="0.8" Classes="muted" />
+          </StackPanel>
+        </Grid>
 
-  <Window.Styles>
-    <Style Selector="TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    </Style>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="NavigationList" Spacing="0">
+            <TextBlock Text="WORKSPACE" Classes="groupLabel" />
+            <Button Tag="overview" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="Overview">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/overview.svg" Width="18" Height="18"/><TextBlock Text="Overview"/></StackPanel>
+            </Button>
+            <Button Tag="markdown" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="Markdown Converter">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/markdown.svg" Width="18" Height="18"/><TextBlock Text="Markdown Converter"/></StackPanel>
+            </Button>
+            <Button Tag="quickpaste" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="Quick Paste">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/quickpaste.svg" Width="18" Height="18"/><TextBlock Text="Quick Paste"/></StackPanel>
+            </Button>
+            <Button Tag="imagepdf" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="Image to PDF">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/image.svg" Width="18" Height="18"/><TextBlock Text="Image to PDF"/></StackPanel>
+            </Button>
+            <Border Height="1" Background="{DynamicResource Stroke}" Margin="7,9" />
+            <TextBlock Text="PDF TOOLS" Classes="groupLabel" />
+            <Button Tag="compressor" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="PDF Compressor">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/compress.svg" Width="18" Height="18"/><TextBlock Text="PDF Compressor"/></StackPanel>
+            </Button>
+            <Button Tag="pdfeditor" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="PDF Editor">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/pdf-editor.svg" Width="18" Height="18"/><TextBlock Text="PDF Editor"/></StackPanel>
+            </Button>
+            <Border Height="1" Background="{DynamicResource Stroke}" Margin="7,9" />
+            <TextBlock Text="IMAGE TOOLS" Classes="groupLabel" />
+            <Button Tag="metadata-viewer" Classes="navItem" IsEnabled="False" ToolTip.Tip="Unavailable: metadata inspection is not implemented." AutomationProperties.Name="Metadata Viewer unavailable">
+              <Grid ColumnDefinitions="20,*,Auto"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/search.svg" Width="18" Height="18"/><TextBlock Grid.Column="1" Text="Metadata Viewer"/><TextBlock Grid.Column="2" Text="OFF" FontSize="8" Classes="muted" VerticalAlignment="Center"/></Grid>
+            </Button>
+            <Button Tag="metadata-cleaner" Classes="navItem" IsEnabled="False" ToolTip.Tip="Unavailable: metadata cleaning is not implemented." AutomationProperties.Name="Metadata Cleaner unavailable">
+              <Grid ColumnDefinitions="20,*,Auto"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/shield-check.svg" Width="18" Height="18"/><TextBlock Grid.Column="1" Text="Metadata Cleaner"/><TextBlock Grid.Column="2" Text="OFF" FontSize="8" Classes="muted" VerticalAlignment="Center"/></Grid>
+            </Button>
+            <Border Height="1" Background="{DynamicResource Stroke}" Margin="7,9" />
+            <TextBlock Text="LIBRARY" Classes="groupLabel" />
+            <Button Tag="history" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="History">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/history.svg" Width="18" Height="18"/><TextBlock Text="History"/></StackPanel>
+            </Button>
+            <Button Tag="settings" Classes="navItem" Click="Navigate_Click" AutomationProperties.Name="Settings">
+              <StackPanel Orientation="Horizontal" Spacing="9"><svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/settings.svg" Width="18" Height="18"/><TextBlock Text="Settings"/></StackPanel>
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
 
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="14" />
-    </Style>
-
-    <Style Selector="Border.subtle">
-      <Setter Property="Background" Value="{DynamicResource PanelAltBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
-    </Style>
-
-    <Style Selector="Button">
-      <Setter Property="Background" Value="{DynamicResource PanelInsetBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12,8" />
-    </Style>
-
-    <Style Selector="Button:pointerover">
-      <Setter Property="Background" Value="#4B5463" />
-      <Setter Property="BorderBrush" Value="#617086" />
-    </Style>
-
-    <Style Selector="Button:pressed">
-      <Setter Property="Background" Value="#3A4351" />
-    </Style>
-
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="#091318" />
-      <Setter Property="BorderBrush" Value="#34D2D9" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
-    <Style Selector="Button.primary:pointerover">
-      <Setter Property="Background" Value="{DynamicResource AccentStrongBrush}" />
-      <Setter Property="BorderBrush" Value="#5EE4EA" />
-    </Style>
-
-    <Style Selector="Button.flat">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-    </Style>
-
-    <Style Selector="TextBox">
-      <Setter Property="Background" Value="#202733" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="10,8" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="ComboBox">
-      <Setter Property="Background" Value="#202733" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-    </Style>
-
-    <Style Selector="CheckBox">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="ProgressBar">
-      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Background" Value="#1A2029" />
-      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="999" />
-    </Style>
-  </Window.Styles>
-
-  <Grid RowDefinitions="Auto,*,Auto" Margin="18">
-    <Border Grid.RowSpan="3"
-            Background="{DynamicResource AppBgBrush}"
-            CornerRadius="18" />
-
-    <Border Grid.RowSpan="3"
-            Margin="-40,-60,-40,120"
-            IsHitTestVisible="False"
-            Opacity="0.08"
-            Background="{DynamicResource AccentBrush}"
-            CornerRadius="240" />
-
-    <Border Grid.Row="0" Classes="card" Padding="16">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-        <Border Width="72"
-                Height="72"
-                CornerRadius="16"
-                Background="White"
-                BorderBrush="{DynamicResource StrokeBrush}"
-                BorderThickness="1">
-          <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png" Stretch="Uniform" Margin="8" />
-        </Border>
-
-        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" Margin="16,0,16,0">
-          <TextBlock Text="{Binding AppTitle}" FontSize="22" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding AppVersion}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
-        </StackPanel>
-
-        <Border Grid.Column="2" Classes="subtle" VerticalAlignment="Center" Padding="12,6" Margin="0,0,16,0">
-          <TextBlock Text="{Binding StatusText}"
-                     Foreground="{Binding StatusKind, Converter={StaticResource StatusBrush}}"
-                     FontWeight="SemiBold" />
-        </Border>
-        
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
-          <Button Content="About" 
-                  Classes="flat" 
-                  VerticalAlignment="Center" 
-                  Click="About_Click" />
-          <Button Content="PDF Editor" 
-                  Classes="flat" 
-                  VerticalAlignment="Center" 
-                  Click="PdfEditor_Click" />
-          <Button Content="Quick Paste" 
-                  Classes="primary" 
-                  VerticalAlignment="Center" 
-                  Click="QuickPaste_Click" />
+        <StackPanel Grid.Row="2" Spacing="10" Margin="0,12,0,0">
+          <Border Background="{DynamicResource SuccessSurface}" BorderBrush="#29443C" BorderThickness="1" CornerRadius="9" Padding="10,8">
+            <Grid ColumnDefinitions="20,*">
+              <svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/offline.svg" Width="16" Height="16" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="LOCAL PROCESSING" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Success}" />
+                <TextBlock Text="Files stay on this device." FontSize="10" Classes="secondary" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <TextBlock x:Name="AppVersionText" FontSize="9" Classes="muted" />
         </StackPanel>
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" Margin="0,16,0,12" ColumnDefinitions="*,18,344">
-      <DockPanel Grid.Column="0">
-        <!-- Bottom Card: Progress and Options -->
-        <Border DockPanel.Dock="Bottom" Classes="card" Padding="16">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Progress" FontWeight="SemiBold" FontSize="15" />
-              <TextBlock Grid.Column="1"
-                         Text="{Binding Progress, StringFormat={}{0:0}%}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         FontWeight="SemiBold" />
-            </Grid>
-
-            <ProgressBar Grid.Row="1"
-                         Minimum="0"
-                         Maximum="100"
-                         Value="{Binding Progress}"
-                         Height="12"
-                         Margin="0,12,0,0" />
-
-            <TextBlock Grid.Row="2"
-                       Text="{Binding OutputFilePath}"
-                       Foreground="{DynamicResource TextSecondaryBrush}"
-                       TextWrapping="Wrap"
-                       Margin="0,12,0,0" />
-
-            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
-              <Button Content="Copy Output Path" Command="{Binding CopyOutputCommand}" />
-              <Button Content="Open Output Folder" Command="{Binding OpenOutputFolderCommand}" />
-            </StackPanel>
-
-            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="12" Margin="0,12,0,0">
-              <CheckBox Content="Open after convert" IsChecked="{Binding OpenAfterConvert}" />
-              <CheckBox Content="Overwrite existing" IsChecked="{Binding OverwriteIfExists}" />
-              <CheckBox Content="Preserve structure" IsChecked="{Binding PreserveStructure}" />
-            </StackPanel>
-
-            <Border Grid.Row="5" Classes="subtle" Margin="0,14,0,0" Padding="10">
-              <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBlock Text="Ready to convert selected markdown to the chosen format."
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextSecondaryBrush}" />
-                <Button Grid.Column="1" Content="Clear" Classes="flat" Command="{Binding ClearCommand}" Margin="8,0,0,0" />
-                <Button Grid.Column="2" Content="Convert" Classes="primary" Command="{Binding ConvertCommand}" Margin="8,0,0,0" />
-              </Grid>
-            </Border>
-          </Grid>
-        </Border>
-
-        <!-- Top Card: Drop Zone (Fills remaining space) -->
-        <Border x:Name="DropZone"
-                Margin="0,0,0,16"
-                Classes="card"
-                Padding="18"
-                IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNot}}"
-                Tapped="DropZone_Tapped"
-                DragDrop.AllowDrop="True"
-                DragDrop.DragOver="DropZone_DragOver"
-                DragDrop.DragLeave="DropZone_DragLeave"
-                DragDrop.Drop="DropZone_Drop">
-          <Grid RowDefinitions="Auto,*">
-            <!-- Top: Drop instructions (always visible) -->
-            <StackPanel Grid.Row="0" Spacing="8" HorizontalAlignment="Center">
-              <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center">
-                <Border Classes="subtle" Width="54" Height="54" CornerRadius="14" HorizontalAlignment="Center">
-                  <TextBlock Text="MD"
-                             HorizontalAlignment="Center"
-                             VerticalAlignment="Center"
-                             FontWeight="Bold"
-                             Foreground="{DynamicResource AccentStrongBrush}" />
-                </Border>
-                <!-- File count badge (visible only when multiple files selected) -->
-                <Border Grid.Column="1"
-                        IsVisible="{Binding HasMultipleFiles}"
-                        Background="{DynamicResource AccentBrush}"
-                        CornerRadius="12"
-                        Padding="8,4"
-                        Margin="8,0,0,0"
-                        VerticalAlignment="Top"
-                        HorizontalAlignment="Left">
-                  <TextBlock Text="{Binding SelectedFileCount}"
-                             Foreground="#091318"
-                             FontWeight="Bold"
-                             FontSize="12"
-                             HorizontalAlignment="Center"
-                             VerticalAlignment="Center" />
-                </Border>
-              </Grid>
-
-              <TextBlock Text="Drop markdown files here"
-                         FontWeight="SemiBold"
-                         FontSize="16"
-                         HorizontalAlignment="Center" />
-              <TextBlock Text=".md or .markdown (multi-select supported)"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Center" />
-              <Button Content="Browse"
-                      Classes="primary"
-                      Command="{Binding BrowseCommand}"
-                      HorizontalAlignment="Center" />
-            </StackPanel>
-
-            <!-- Bottom: File path or file list -->
-            <ScrollViewer Grid.Row="1" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
-              <StackPanel Spacing="4">
-                <!-- Single file: show path text -->
-                <TextBlock Text="{Binding SelectedFilesDisplayText}"
-                           Foreground="{DynamicResource TextSecondaryBrush}"
-                           TextWrapping="Wrap"
-                           HorizontalAlignment="Center"
-                           MaxWidth="520"
-                           IsVisible="{Binding !HasMultipleFiles}" />
-
-                <!-- Multiple files: show a compact list with remove buttons -->
-                <ItemsControl ItemsSource="{Binding SelectedFiles}"
-                              IsVisible="{Binding HasMultipleFiles}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                      <Border Background="#1A2029"
-                              CornerRadius="6"
-                              Padding="8,4"
-                              Margin="0,2">
-                        <Grid ColumnDefinitions="*,Auto">
-                          <TextBlock Text="{Binding}"
-                                     Foreground="{DynamicResource TextSecondaryBrush}"
-                                     VerticalAlignment="Center"
-                                     TextTrimming="CharacterEllipsis"
-                                     FontSize="12" />
-                          <Button Grid.Column="1"
-                                  Content="✕"
-                                  Classes="flat"
-                                  Padding="4,2"
-                                  FontSize="10"
-                                  MinWidth="0"
-                                  MinHeight="0"
-                                  Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).RemoveFileCommand}"
-                                  CommandParameter="{Binding}" />
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </ScrollViewer>
-          </Grid>
-        </Border>
-
-      </DockPanel>
-
-      <Border Grid.Column="2" Classes="card" Padding="16">
-        <DockPanel>
-          <!-- Pinned to bottom -->
-          <Border DockPanel.Dock="Bottom" Classes="subtle" Padding="12">
-            <StackPanel Spacing="6">
-              <TextBlock Text="Advanced Features" FontWeight="SemiBold" />
-              <TextBlock Text="• Drag &amp; drop .md files directly" Foreground="{DynamicResource TextSecondaryBrush}" />
-              <TextBlock Text="• Bulk browse files and folders" Foreground="{DynamicResource TextSecondaryBrush}" />
-              <TextBlock Text="• Instant copy and open output" Foreground="{DynamicResource TextSecondaryBrush}" />
-              <TextBlock Text="• Real-time progress monitoring" Foreground="{DynamicResource TextSecondaryBrush}" />
-              <TextBlock Text="• PDF, Word, and Excel support"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         TextWrapping="Wrap" />
-            </StackPanel>
-          </Border>
-
-          <!-- Top content fills the remaining top area natively -->
-          <StackPanel Spacing="14">
-            <Border Background="#1F2631" CornerRadius="10" Padding="10,8">
-              <TextBlock Text="Conversion Options" FontWeight="SemiBold" FontSize="16" />
-            </Border>
-
-            <StackPanel Spacing="6">
-              <TextBlock Text="Output Format" Foreground="{DynamicResource TextSecondaryBrush}" />
-              <ComboBox ItemsSource="{Binding Formats}"
-                        SelectedValue="{Binding SelectedFormat}"
-                        SelectedValueBinding="{Binding Value}">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate>
-                    <TextBlock Text="{Binding Label}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </StackPanel>
-
-            <StackPanel Spacing="6">
-              <TextBlock Text="Output Folder" Foreground="{DynamicResource TextSecondaryBrush}" />
-              <TextBox Text="{Binding OutputFolder}" />
-              <Button Content="Browse Folder"
-                      Command="{Binding BrowseOutputFolderCommand}"
-                      HorizontalAlignment="Left" />
-            </StackPanel>
+    <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="24,10,24,12">
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14" MinHeight="52">
+        <Button x:Name="BackButton" Grid.Column="0" Classes="quiet" Content="‹" FontSize="22"
+                Width="38" Height="36" Margin="0,0,12,0" Click="Back_Click"
+                ToolTip.Tip="Back" AutomationProperties.Name="Back" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Classes="quiet" Content="Workspace" Padding="0" MinHeight="20"
+                    Click="WorkspaceBreadcrumb_Click" AutomationProperties.Name="Workspace breadcrumb" />
+            <TextBlock Text="/" Classes="muted" />
+            <TextBlock x:Name="BreadcrumbCurrentText" Classes="secondary" />
           </StackPanel>
-        </DockPanel>
-      </Border>
-    </Grid>
+          <TextBlock x:Name="PageTitleText" FontSize="22" FontWeight="Bold" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="quiet" Content="About" Click="About_Click"
+                ToolTip.Tip="About Markdown Converter Pro" />
+      </Grid>
 
-    <Border Grid.Row="2"
-            IsVisible="{Binding IsToastVisible}"
-            Background="{Binding ToastKind, Converter={StaticResource ToastBrush}}"
-            BorderBrush="{DynamicResource StrokeBrush}"
-            BorderThickness="1"
-            CornerRadius="10"
-            Padding="12,8"
-            HorizontalAlignment="Right">
-      <TextBlock Text="{Binding ToastMessage}" Foreground="White" />
-    </Border>
+      <Border Grid.Row="1" Background="{DynamicResource PanelBackground}"
+              BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="12"
+              ClipToBounds="True">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ContentControl x:Name="PageHost" />
+        </ScrollViewer>
+      </Border>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="2,9,2,0">
+        <TextBlock Text="Markdown Converter Pro" FontSize="10" Classes="muted" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Ellipse Width="7" Height="7" Fill="{DynamicResource Success}" />
+          <TextBlock Text="Local workspace" FontSize="10" Classes="muted" />
+        </StackPanel>
+      </Grid>
+    </Grid>
   </Grid>
-</Window>
+</ursa:UrsaWindow>

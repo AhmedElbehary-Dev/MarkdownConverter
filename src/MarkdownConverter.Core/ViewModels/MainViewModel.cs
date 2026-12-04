@@ -26,7 +26,7 @@ namespace MarkdownConverter.ViewModels
         Error
     }
 
-    public class MainViewModel : ViewModelBase
+    public class MainViewModel : ViewModelBase, IDisposable
     {
         private readonly IUiPlatformServices _uiPlatformServices;
         private readonly ConversionService _conversionService;
@@ -208,10 +208,13 @@ namespace MarkdownConverter.ViewModels
             {
                 if (SetProperty(ref _outputFilePath, value))
                 {
+                    OnPropertyChanged(nameof(HasOutputFilePath));
                     _copyOutputCommand.RaiseCanExecuteChanged();
                 }
             }
         }
+
+        public bool HasOutputFilePath => !string.IsNullOrWhiteSpace(OutputFilePath);
 
         public bool OpenAfterConvert
         {
@@ -754,6 +757,11 @@ namespace MarkdownConverter.ViewModels
         {
             IsToastVisible = false;
             _toastTimer.Stop();
+        }
+
+        public void Dispose()
+        {
+            _toastTimer.Dispose();
         }
 
         private void RaiseCommandStates()
