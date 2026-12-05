@@ -130,9 +130,9 @@ cat <<EOF > "$PACKAGE_NAME/usr/share/applications/markdown-converter.desktop"
 [Desktop Entry]
 Version=1.1
 Type=Application
-Name=Markdown Converter
-GenericName=Markdown Converter
-Comment=Convert Markdown to PDF, Word, and Excel
+Name=Nuvokitra
+GenericName=Private workspace tools
+Comment=Everyday tools. One private workspace.
 Exec=/usr/bin/$APP_NAME %F
 Icon=markdownconverter
 Terminal=false
@@ -144,7 +144,7 @@ StartupNotify=true
 EOF
 
 # Add icon if available
-ICON_SOURCE="../../src/MarkdownConverter.Desktop/Assets/md_converter.png"
+ICON_SOURCE="../../src/MarkdownConverter.Desktop/Assets/Branding/generated/linux/hicolor/256x256/apps/markdownconverter.png"
 if [ -f "$ICON_SOURCE" ]; then
     # Copy PNG icon to pixmaps
     cp "$ICON_SOURCE" "$PACKAGE_NAME/usr/share/pixmaps/markdownconverter.png"
@@ -153,9 +153,9 @@ if [ -f "$ICON_SOURCE" ]; then
     # Also install to hicolor icon theme directory for better integration
     mkdir -p "$PACKAGE_NAME/usr/share/icons/hicolor/256x256/apps"
     cp "$ICON_SOURCE" "$PACKAGE_NAME/usr/share/icons/hicolor/256x256/apps/markdownconverter.png"
-elif [ -f "../../src/MarkdownConverter.Desktop/Assets/md_converter.ico" ]; then
+elif [ -f "../../src/MarkdownConverter.Desktop/Assets/Branding/generated/windows/app.ico" ]; then
     # Fallback to .ico if PNG not available
-    cp "../../src/MarkdownConverter.Desktop/Assets/md_converter.ico" "$PACKAGE_NAME/usr/share/pixmaps/markdownconverter.ico"
+    cp "../../src/MarkdownConverter.Desktop/Assets/Branding/generated/windows/app.ico" "$PACKAGE_NAME/usr/share/pixmaps/markdownconverter.ico"
     sed -i "s/Icon=$APP_NAME/Icon=markdownconverter.ico/g" "$PACKAGE_NAME/usr/share/applications/markdown-converter.desktop"
 fi
 

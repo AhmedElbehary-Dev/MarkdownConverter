@@ -1,4 +1,5 @@
 using System.IO;
+using System;
 
 namespace MarkdownConverter.ViewModels
 {
@@ -10,6 +11,7 @@ namespace MarkdownConverter.ViewModels
 
         public string FilePath { get; }
         public string FileName { get; }
+        public Guid Id { get; } = Guid.NewGuid();
 
         public object? UiThumbnail 
         { 

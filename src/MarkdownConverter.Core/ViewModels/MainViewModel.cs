@@ -96,7 +96,7 @@ namespace MarkdownConverter.ViewModels
             UpdateOutputPath();
         }
 
-        public string AppTitle => "Markdown Converter Pro";
+        public string AppTitle => "Nuvokitra";
 
         public string AppVersion
         {

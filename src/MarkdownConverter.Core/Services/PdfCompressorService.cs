@@ -28,6 +28,8 @@ public enum CompressionQuality
     Prepress
 }
 
+public sealed record PdfCompressionResult(string OutputPath, bool UsedRasterFallback, string? RasterFallbackReason);
+
 public sealed class PdfCompressorService
 {
     private static readonly string[] GhostscriptCandidates =
@@ -53,15 +55,31 @@ public sealed class PdfCompressorService
         CompressionQuality quality,
         CancellationToken cancellationToken = default)
     {
+        var result = await CompressWithResultAsync(inputPath, outputPath, quality, cancellationToken);
+        return result.OutputPath;
+    }
+
+    public async Task<PdfCompressionResult> CompressWithResultAsync(
+        string inputPath,
+        string outputPath,
+        CompressionQuality quality,
+        CancellationToken cancellationToken = default)
+    {
         if (!File.Exists(inputPath))
             throw new FileNotFoundException("Input PDF not found.", inputPath);
 
         // Always compress to a temp file first, then move to the final destination.
         // This avoids file-locking issues when output == input (in-place replacement)
         // and ensures a clean atomic write.
+        var finalPath = Path.GetFullPath(outputPath);
+        var outputDirectory = Path.GetDirectoryName(finalPath)
+            ?? throw new ArgumentException("Output path must include a file name.", nameof(outputPath));
+        if (!Directory.Exists(outputDirectory))
+            throw new DirectoryNotFoundException($"Output directory does not exist: {outputDirectory}");
+
         var tempOutputPath = Path.Combine(
-            Path.GetTempPath(),
-            "mdc_compressed_" + Guid.NewGuid().ToString("N") + ".pdf");
+            outputDirectory,
+            $".mdc_compressed_{Guid.NewGuid():N}.tmp.pdf");
 
         try
         {
@@ -69,16 +87,17 @@ public sealed class PdfCompressorService
             var gsException = await TryGhostscriptAsync(inputPath, tempOutputPath, quality, cancellationToken);
             if (gsException == null)
             {
-                MoveToFinalDestination(tempOutputPath, outputPath);
-                return outputPath;
+                MoveToFinalDestination(tempOutputPath, finalPath);
+                return new PdfCompressionResult(outputPath, false, null);
             }
 
             // Fallback: Render every page to an image at target DPI, then rebuild the PDF.
             try
             {
-                await Task.Run(() => CompressWithRenderAndRebuild(inputPath, tempOutputPath, quality), cancellationToken);
-                MoveToFinalDestination(tempOutputPath, outputPath);
-                return outputPath;
+                TryDeleteFile(tempOutputPath);
+                await Task.Run(() => CompressWithRenderAndRebuild(inputPath, tempOutputPath, quality, cancellationToken), cancellationToken);
+                MoveToFinalDestination(tempOutputPath, finalPath);
+                return new PdfCompressionResult(outputPath, true, gsException.Message);
             }
             catch (Exception renderEx) when (renderEx is not OperationCanceledException)
             {
@@ -101,10 +120,7 @@ public sealed class PdfCompressorService
     /// </summary>
     private static void MoveToFinalDestination(string tempPath, string finalPath)
     {
-        if (File.Exists(finalPath))
-            File.Delete(finalPath);
-
-        File.Move(tempPath, finalPath);
+        File.Move(tempPath, finalPath, overwrite: true);
     }
 
     /// <summary>
@@ -161,12 +177,30 @@ public sealed class PdfCompressorService
         {
             using var process = new Process { StartInfo = psi };
             process.Start();
+            var stderrTask = process.StandardError.ReadToEndAsync();
+            var stdoutTask = process.StandardOutput.ReadToEndAsync();
+            try
+            {
+                await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                try
+                {
+                    if (!process.HasExited)
+                        process.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException) { }
+                await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+                await Task.WhenAll(stderrTask, stdoutTask).ConfigureAwait(false);
+                throw;
+            }
 
-            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+            var stderr = await stderrTask.ConfigureAwait(false);
+            await stdoutTask.ConfigureAwait(false);
 
             if (process.ExitCode != 0)
             {
-                var stderr = await process.StandardError.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
                 return new InvalidOperationException(
                     $"Ghostscript exited with code {process.ExitCode}. {stderr}".Trim());
             }
@@ -193,7 +227,8 @@ public sealed class PdfCompressorService
     private static void CompressWithRenderAndRebuild(
         string inputPath,
         string outputPath,
-        CompressionQuality quality)
+        CompressionQuality quality,
+        CancellationToken cancellationToken)
     {
         var (maxDim, _) = GetRenderDimensions(quality);
 
@@ -210,6 +245,7 @@ public sealed class PdfCompressorService
         {
             for (int i = 0; i < pageCount; i++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 using var pageReader = docReader.GetPageReader(i);
                 int width = pageReader.GetPageWidth();
                 int height = pageReader.GetPageHeight();

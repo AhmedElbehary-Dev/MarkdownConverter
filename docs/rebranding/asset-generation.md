@@ -36,12 +36,16 @@ The generator produces square mark PNGs at 16, 24, 32, 48, 64, 128, 256, and 512
 |---|---|---|
 | Windows executable and taskbar | Desktop project `ApplicationIcon` and Avalonia window use an ICO. | `windows/app.ico` (16, 24, 32, 48, 64, 128, 256). Existing references are not switched in Phase 2.2. |
 | Windows tray | Avalonia tray currently references ICO; Linux/native behavior still needs runtime checks. | ICO plus small transparent `tray/brand_mark-16/24/32.png` for the next integration if the target backend requires PNG. |
-| Inno Setup | `setup.iss` declares `SetupIconFile`; installer branding change is gated. | Windows ICO is suitable, but current `img/md_converter.ico` reference is preserved. |
-| WiX | `setup.wxs` consumes an ICO through its `Icon` element. | Windows ICO is suitable; current source reference is preserved. |
-| MSIX | `AppxManifest.xml` names 50, 44, 150, and 310×150 assets; current build script copies one old square PNG to all names. | Correctly dimensioned transparent mark files are staged under `windows/msix/`. The packaging script is intentionally not changed here. |
-| Linux DEB/RPM/AppImage | Repository build scripts stage a PNG/ICO, currently at 256×256 paths; hicolor layout is used. | Linux hicolor PNGs through 256, with 512 retained as a high-resolution app PNG. |
-| Flatpak/Snap and desktop entries | Flatpak manifest names one 256×256 icon by its current app ID; desktop files refer to existing package icon names. | 256×256 hicolor PNG can be copied/renamed into the packaging staging path without changing identifiers. Snap packaging remains separate; no package identity is changed. |
+| Inno Setup | `setup.iss` declares `SetupIconFile`. | Uses generated `windows/app.ico`; setup name and shortcut label use Nuvokitra. |
+| WiX | `setup.wxs` consumes an ICO through its `Icon` element. | Uses generated `windows/app.ico`; package and shortcut display names use Nuvokitra. |
+| MSIX | `AppxManifest.xml` names 50, 44, 150, and 310×150 assets. | Build script copies the four dimension-specific files under `windows/msix/`; manifest display name is Nuvokitra. |
+| Linux DEB/RPM/AppImage | Repository build scripts stage a PNG/ICO; hicolor layout is used. | Use generated 256×256 hicolor PNG; desktop metadata uses Nuvokitra. |
+| Flatpak/Snap and desktop entries | Flatpak manifest names an icon by its current app ID; Snap source is absent from this checkout. | Flatpak copies the generated hicolor PNG while preserving its app ID. Snap package generation remains unverified. |
 
-The source/runtime references, package IDs, desktop-entry names, manifests, installer IDs, upgrade codes, package versions, release contracts, and update feeds remain unchanged. Native taskbar/tray rendering, installer packaging, and Linux desktop presentation are not proven by generated-file inspection. The approved white wordmark has poor visibility on light surfaces; it is intended for dark surfaces and is not recolored. The MSIX marks therefore use the standalone symbol.
+## Integration status
+
+The approved mark and slogan lockup are consumed by the app and README. Both launcher projects use the generated Windows ICO; Inno, WiX, MSIX, DEB, RPM, AppImage, and Flatpak packaging use generated platform artwork while retaining package identities and output names. The MSIX staging script now copies the four correctly sized assets. Static paths and image dimensions were reviewed; installed package upgrade behavior and native OS icon rendering remain unverified.
+
+Package IDs, desktop-entry IDs, installer upgrade codes, application version, release contracts, and update feeds remain unchanged. Native taskbar/tray rendering, installer packaging, and Linux desktop presentation are not proven by generated-file inspection. The approved white wordmark has poor visibility on light surfaces; it is intended for dark surfaces and is not recolored. The MSIX marks therefore use the standalone symbol.
 
 The MSIX wide asset contains only the undistorted square mark centered on its transparent 310×150 canvas. No logo lockup or light-background wordmark was invented.

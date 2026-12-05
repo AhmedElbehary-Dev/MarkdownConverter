@@ -2,7 +2,9 @@
 
 ## Phase 2.2 preparation
 
-Approved masters and platform derivatives are stored under `src/MarkdownConverter.Desktop/Assets/Branding/`. The source images are preserved byte-for-byte. Generated marks, lockup derivatives, Windows ICO, Linux hicolor icons, and tray PNGs are documented in `asset-inventory.md` and checksummed in `asset-manifest.json`. The project resource list excludes both approved high-resolution sources and generated files until the Phase 2.3 references are migrated. Existing visible UI, tray, installer, and executable icon references remain unchanged.
+Approved masters and platform derivatives are stored under `src/MarkdownConverter.Desktop/Assets/Branding/`. The source images are preserved byte-for-byte. Generated marks, lockup derivatives, Windows ICO, Linux hicolor icons, and tray PNGs are documented in `asset-inventory.md` and checksummed in `asset-manifest.json`. Only the lockup and compact mark are included as Avalonia resources; app icons are supplied by `ApplicationIcon`. Other generated files remain package inputs and are not embedded in the runtime.
+
+The owner-authorized identity migration is now implemented across the current UI, launcher icons, installer display metadata, package artwork, desktop entries, and README. Package IDs, publisher, paths, executable names, update contracts, and tool names were preserved. Native icon and install-upgrade verification remain pending.
 
 Audit base: `314284e07766d70bc9df7a99bc1dc4c2c5f32c79`. Values below were checked in source at that commit. Generated `bin/`, `obj/`, `build-msix/` outputs are derived and excluded.
 

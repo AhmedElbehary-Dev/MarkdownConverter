@@ -46,7 +46,7 @@ modules:
       - cp com.markdownconverter.app.desktop /app/share/applications/com.markdownconverter.app.desktop
 
       # Install icon
-      - cp md_converter.png /app/share/icons/hicolor/256x256/apps/com.markdownconverter.app.png
+      - cp brand_mark-256.png /app/share/icons/hicolor/256x256/apps/com.markdownconverter.app.png
 
     sources:
       - type: dir
@@ -55,4 +55,4 @@ modules:
       - type: file
         path: com.markdownconverter.app.desktop
       - type: file
-        path: ../../src/MarkdownConverter.Desktop/Assets/md_converter.png
+        path: ../../src/MarkdownConverter.Desktop/Assets/Branding/generated/app/brand_mark-256.png

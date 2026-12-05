@@ -10,8 +10,9 @@ Hosted view XAML no longer defines duplicate application-wide control styles. Qu
 
 | Asset | Use / reference |
 |---|---|
-| `Assets/md_converter.ico` | Executable icon, native window icon, tray icon, About window icon |
-| `Assets/md_converter.png` | Compact branding in About and existing hosted tool headers |
+| `Assets/Branding/generated/windows/app.ico` | Root/Desktop executable, native window, and tray icon |
+| `Assets/Branding/generated/app/brand_mark-256.png` | Compact branding in hosted tool headers |
+| `Assets/Branding/generated/app/logo_with_slogan-1024w.png` | Sidebar, Overview, and About lockup |
 | `Assets/Icons/overview.svg` | Sidebar Overview |
 | `Assets/Icons/markdown.svg` | Sidebar and Overview Markdown Converter |
 | `Assets/Icons/quickpaste.svg` | Sidebar and Overview Quick Paste |
@@ -26,7 +27,7 @@ Hosted view XAML no longer defines duplicate application-wide control styles. Qu
 
 `UI/ToolCard.axaml` and `ToolCard.axaml.cs` provide the reusable dashboard card; `UI/OverviewDashboardView.axaml` declares the six cards and their centralized route callbacks. `Services/MainWindowOwnerProvider.cs` supplies the XAML-loader fallback owner; production routes inject the primary window directly.
 
-All listed production resources are referenced from current XAML or project configuration. The unused production copy of `Assets/Icons/folder-open.svg` was removed after searching source, XAML, and packaging references; its separate `ui-spike/Assets/folder-open.svg` remains in use by the reference prototype. No branding, tray, installer, or historical documentation asset was removed.
+All listed production resources are referenced from current XAML or project configuration. The unused production copy of `Assets/Icons/folder-open.svg` was removed after searching source, XAML, and packaging references; its separate `ui-spike/Assets/folder-open.svg` remains in use by the reference prototype. Superseded production brand images were removed after migrating active references. The fixture image under `img/` remains because a Markdown fixture references it.
 
 ## Superseded resources and packaging
 

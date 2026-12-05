@@ -2,14 +2,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
              xmlns:local="using:MarkdownConverter.Desktop.UI"
+             xmlns:brand="using:MarkdownConverter.Desktop"
              x:Class="MarkdownConverter.Desktop.UI.OverviewDashboardView">
   <Grid RowDefinitions="Auto,*,Auto" Margin="18,14">
-    <StackPanel Grid.Row="0" Spacing="4" Margin="6,0,6,12">
-      <TextBlock Text="Welcome to Markdown Converter" FontSize="24" FontWeight="Bold" />
-      <TextBlock Text="Your everyday tools, together in one productive workspace."
-                 Classes="secondary"
-                 FontSize="12" />
-    </StackPanel>
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="6,0,6,12">
+      <Image Source="{x:Static brand:BrandIdentity.SloganLogoUri}"
+             Width="170" Height="68" Stretch="Uniform"
+             AutomationProperties.Name="{x:Static brand:BrandIdentity.AccessibleDescription}" />
+      <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center" Margin="18,0,0,0">
+        <TextBlock Text="Welcome to your workspace" FontSize="20" FontWeight="Bold" />
+        <TextBlock Text="Choose a tool to get started."
+                   Classes="secondary"
+                   FontSize="12" />
+      </StackPanel>
+    </Grid>
 
     <Grid Grid.Row="1" ColumnDefinitions="*,*,*" RowDefinitions="*,*">
       <local:ToolCard x:Name="MarkdownCard" Grid.Row="0" Grid.Column="0" Margin="5"

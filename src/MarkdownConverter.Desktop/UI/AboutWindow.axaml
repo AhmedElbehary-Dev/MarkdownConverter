@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:brand="using:MarkdownConverter.Desktop"
         x:Class="MarkdownConverter.Desktop.UI.AboutWindow"
         mc:Ignorable="d"
         Width="480"
@@ -9,8 +10,8 @@
         MinWidth="420"
         MinHeight="500"
         CanResize="False"
-        Title="About - Markdown Converter Pro"
-        Icon="avares://MarkdownConverter.Desktop/Assets/md_converter.ico"
+        Title="{x:Static brand:BrandIdentity.AboutTitle}"
+        Icon="{x:Static brand:BrandIdentity.IconUri}"
         Background="{DynamicResource AppBgBrush}"
         WindowStartupLocation="CenterOwner">
 
@@ -28,20 +29,11 @@
       <StackPanel Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
 
         <!-- App Logo -->
-        <Border Width="96"
-                Height="96"
-                CornerRadius="20"
-                Background="White"
-                BorderBrush="{DynamicResource StrokeBrush}"
-                BorderThickness="1"
-                HorizontalAlignment="Center">
-          <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png"
-                 Stretch="Uniform"
-                 Margin="10" />
-        </Border>
+        <Image Source="{x:Static brand:BrandIdentity.SloganLogoUri}"
+               Width="300" Height="121" Stretch="Uniform" AutomationProperties.Name="{x:Static brand:BrandIdentity.AccessibleDescription}" />
 
         <!-- App Name -->
-        <TextBlock Text="Markdown Converter Pro"
+        <TextBlock Text="{x:Static brand:BrandIdentity.DisplayName}"
                    FontSize="20"
                    FontWeight="Bold"
                    HorizontalAlignment="Center" />
@@ -67,7 +59,7 @@
                    FontSize="12"
                    LineHeight="18"
                    Margin="12,0"
-                   Text="A powerful cross-platform tool for converting Markdown files to PDF, Word, and Excel formats. Features drag-and-drop input, quick paste editing, PDF annotation, and batch conversion." />
+                   Text="A private desktop workspace for Markdown, notes, images, and PDF files. Convert Markdown to PDF, Word, and Excel, revisit Quick Paste history, combine images, and edit or compress PDFs. Files stay on this device." />
 
         <!-- Separator -->
         <Border Height="1"

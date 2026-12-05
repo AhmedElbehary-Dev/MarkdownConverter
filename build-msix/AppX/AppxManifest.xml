@@ -12,7 +12,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Markdown Converter Pro</DisplayName>
+    <DisplayName>Nuvokitra</DisplayName>
     <PublisherDisplayName>MarkdownConverter Team</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Convert Markdown files into PDF, Word (DOCX), and Excel (XLSX) formats natively and offline.</Description>
@@ -36,7 +36,7 @@
       Executable="MarkdownConverter.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Markdown Converter Pro"
+        DisplayName="Nuvokitra"
         Description="Markdown to PDF, Word, and Excel Converter"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"

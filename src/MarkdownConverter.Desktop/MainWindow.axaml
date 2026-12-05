@@ -2,9 +2,10 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
                  xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+                 xmlns:brand="using:MarkdownConverter.Desktop"
                  x:Class="MarkdownConverter.Desktop.MainWindow"
-                 Title="Markdown Converter Pro"
-                 Icon="avares://MarkdownConverter.Desktop/Assets/md_converter.ico"
+                 Title="{x:Static brand:BrandIdentity.DisplayName}"
+                 Icon="{x:Static brand:BrandIdentity.IconUri}"
                  Width="1060" Height="660"
                  MinWidth="1060" MaxWidth="1060"
                  MinHeight="660" MaxHeight="660"
@@ -13,7 +14,7 @@
                  Background="{DynamicResource AppBackground}">
   <Grid ColumnDefinitions="238,*" RowDefinitions="36,*" Background="{DynamicResource AppBackground}">
     <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
-               Text="Markdown Converter Pro"
+               Text="{x:Static brand:BrandIdentity.DisplayName}"
                Margin="18,0,120,0"
                VerticalAlignment="Center"
                FontSize="12"
@@ -25,18 +26,9 @@
             BorderBrush="{DynamicResource Stroke}"
             BorderThickness="0,0,1,0">
       <Grid RowDefinitions="Auto,*,Auto" Margin="14,16,12,12">
-        <Grid ColumnDefinitions="38,*" Margin="2,0,2,16">
-          <Border Width="34" Height="34" CornerRadius="9"
-                  Background="{DynamicResource AccentSurface}"
-                  BorderBrush="#514879" BorderThickness="1">
-            <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png"
-                   Width="24" Height="24" Stretch="Uniform" />
-          </Border>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-            <TextBlock Text="MarkdownConverter" FontSize="14" FontWeight="Bold" />
-            <TextBlock Text="DESKTOP PRODUCTIVITY" FontSize="9" LetterSpacing="0.8" Classes="muted" />
-          </StackPanel>
-        </Grid>
+        <Image Source="{x:Static brand:BrandIdentity.SloganLogoUri}"
+               Width="198" Height="80" Stretch="Uniform" Margin="0,0,0,16"
+               AutomationProperties.Name="{x:Static brand:BrandIdentity.AccessibleDescription}" />
 
           <StackPanel Grid.Row="1" x:Name="NavigationList" Spacing="0">
             <TextBlock Text="WORKSPACE" Classes="groupLabel" />
@@ -108,7 +100,7 @@
           <TextBlock x:Name="PageTitleText" FontSize="20" FontWeight="Bold" />
         </StackPanel>
         <Button Grid.Column="2" Classes="quiet" Content="About" Click="About_Click"
-                ToolTip.Tip="About Markdown Converter Pro" />
+                ToolTip.Tip="{x:Static brand:BrandIdentity.AboutTitle}" />
       </Grid>
 
       <Border Grid.Row="1" Background="{DynamicResource PanelBackground}"
@@ -118,7 +110,7 @@
       </Border>
 
       <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="2,9,2,0">
-        <TextBlock Text="Markdown Converter Pro" FontSize="10" Classes="muted" />
+        <TextBlock Text="{x:Static brand:BrandIdentity.DisplayName}" FontSize="10" Classes="muted" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <Ellipse Width="7" Height="7" Fill="{DynamicResource Success}" />
           <TextBlock Text="Local workspace" FontSize="10" Classes="muted" />

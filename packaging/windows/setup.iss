@@ -1,15 +1,15 @@
 [Setup]
 AppId={{783eb077-d4fa-4dc4-bbf8-661cd9dc6ee8}
-AppName=MarkdownConverter
+AppName=Nuvokitra
 AppVersion=2.1.1
 AppPublisher=AhmedElbehary-Dev
 AppPublisherURL=https://github.com/AhmedElbehary-Dev/MarkdownConverter
 AppSupportURL=https://github.com/AhmedElbehary-Dev/MarkdownConverter/issues
 AppUpdatesURL=https://github.com/AhmedElbehary-Dev/MarkdownConverter/releases
 DefaultDirName={autopf}\MarkdownConverter
-DefaultGroupName=MarkdownConverter
+DefaultGroupName=Nuvokitra
 UninstallDisplayIcon={app}\MarkdownConverter.exe
-SetupIconFile=..\..\img\md_converter.ico
+SetupIconFile=..\..\src\MarkdownConverter.Desktop\Assets\Branding\generated\windows\app.ico
 Compression=lzma2
 SolidCompression=yes
 OutputDir=..\..\release
@@ -35,7 +35,7 @@ Name: "{userstartup}\MarkdownConverter"; Filename: "{app}\MarkdownConverter.exe"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "startupicon"; Description: "Start Markdown Converter with Windows (minimized to tray)"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "startupicon"; Description: "Start Nuvokitra with Windows (minimized to tray)"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Code]
 var

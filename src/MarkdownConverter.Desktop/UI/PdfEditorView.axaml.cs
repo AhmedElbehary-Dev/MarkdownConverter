@@ -15,6 +15,10 @@ namespace MarkdownConverter.Desktop.UI
 {
     public partial class PdfEditorView : UserControl, IDisposable
     {
+        private readonly ThumbnailOwnership<PdfPageViewModel> _thumbnails = new(
+            item => item.UiThumbnail as IDisposable,
+            (item, resource) => item.UiThumbnail = resource,
+            CreateThumbnail);
         public Action<string>? NavigationRequested { get; set; }
 
         public PdfEditorView() : this(MainWindowOwnerProvider.GetMainWindow)
@@ -37,36 +41,31 @@ namespace MarkdownConverter.Desktop.UI
 
         private void Pages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            if (e.OldItems != null)
+            if (DataContext is not PdfEditorViewModel viewModel)
             {
-                foreach (PdfPageViewModel item in e.OldItems)
-                {
-                    (item.UiThumbnail as IDisposable)?.Dispose();
-                    item.UiThumbnail = null;
-                }
+                return;
             }
 
-            if (e.NewItems != null)
+            _thumbnails.Reconcile(viewModel.Pages);
+        }
+
+        private static IDisposable? CreateThumbnail(PdfPageViewModel item)
+        {
+            if (item.Image == null)
+                return null;
+
+            try
             {
-                foreach (PdfPageViewModel item in e.NewItems)
-                {
-                    if (item.Image != null && item.UiThumbnail == null)
-                    {
-                        try
-                        {
-                            item.UiThumbnail = CreateBitmapFromBgra(item.Image);
-                        }
-                        catch (Exception ex) when (ex is not OperationCanceledException)
-                        {
-                            // In case of any mapping or memory errors
-                            System.Diagnostics.Debug.WriteLine($"Failed to create bitmap: {ex.Message}");
-                        }
-                    }
-                }
+                return CreateBitmapFromBgra(item.Image);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to create PDF page thumbnail: {ex.Message}");
+                return null;
             }
         }
 
-        private Bitmap CreateBitmapFromBgra(PdfPageImage image)
+        private static Bitmap CreateBitmapFromBgra(PdfPageImage image)
         {
             var writeableBitmap = new WriteableBitmap(
                 new Avalonia.PixelSize(image.Width, image.Height),
@@ -120,17 +119,11 @@ namespace MarkdownConverter.Desktop.UI
 
         public void Dispose()
         {
-            if (DataContext is not PdfEditorViewModel viewModel)
+            if (DataContext is PdfEditorViewModel viewModel)
             {
-                return;
+                viewModel.Pages.CollectionChanged -= Pages_CollectionChanged;
             }
-
-            viewModel.Pages.CollectionChanged -= Pages_CollectionChanged;
-            foreach (var page in viewModel.Pages)
-            {
-                (page.UiThumbnail as IDisposable)?.Dispose();
-                page.UiThumbnail = null;
-            }
+            _thumbnails.Dispose();
         }
     }
 }

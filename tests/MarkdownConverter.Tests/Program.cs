@@ -1,12 +1,16 @@
 using MarkdownConverter.Converters;
 using MarkdownConverter.Desktop;
+using MarkdownConverter.Desktop.UI;
+using MarkdownConverter.Desktop.Services;
 using MarkdownConverter.Platform;
+using MarkdownConverter.Services;
 using MarkdownConverter.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text.Json;
 
 namespace MarkdownConverter.Tests;
 
@@ -30,6 +34,10 @@ internal static class Program
         await RunAsync(nameof(WorkspaceNavigationState_TruncatesForwardHistoryAfterBranch), WorkspaceNavigationState_TruncatesForwardHistoryAfterBranch);
         await RunAsync(nameof(ActiveOperationGuard_BlocksExitWhileWorkIsActive), ActiveOperationGuard_BlocksExitWhileWorkIsActive);
         await RunAsync(nameof(ActiveOperationGuard_AllowsExitWhenIdle), ActiveOperationGuard_AllowsExitWhenIdle);
+        await RunAsync(nameof(ThumbnailOwnership_DisposesRemovedItemsAndPreservesMovedItems), ThumbnailOwnership_DisposesRemovedItemsAndPreservesMovedItems);
+        await RunAsync(nameof(ImageToPdf_MoveItemPreservesDuplicatePathIdentity), ImageToPdf_MoveItemPreservesDuplicatePathIdentity);
+        await RunAsync(nameof(PdfEditor_BusyStateDisablesPageActionsAndReload), PdfEditor_BusyStateDisablesPageActionsAndReload);
+        await RunAsync(nameof(AutoUpdater_SelectReleaseAssetRequiresExactNameAndDigest), AutoUpdater_SelectReleaseAssetRequiresExactNameAndDigest);
 
         Console.WriteLine();
         if (Failures.Any())
@@ -300,6 +308,84 @@ internal static class Program
         return Task.CompletedTask;
     }
 
+    private static Task ThumbnailOwnership_DisposesRemovedItemsAndPreservesMovedItems()
+    {
+        var a = new ThumbnailOwner();
+        var b = new ThumbnailOwner();
+        var ownership = new ThumbnailOwnership<ThumbnailOwner>(
+            item => item.Thumbnail,
+            (item, resource) => item.Thumbnail = resource,
+            item => new CountedResource(() => item.DisposedCount++));
+
+        ownership.Reconcile([a, b]);
+        Assert(a.Thumbnail is not null && b.Thumbnail is not null, "Added items should receive owned resources.");
+
+        ownership.Reconcile([b, a]);
+        Assert(a.DisposedCount == 0 && b.DisposedCount == 0, "Move notifications must retain resources.");
+
+        ownership.Reconcile([]);
+        Assert(a.DisposedCount == 1 && b.DisposedCount == 1, "Reset must dispose resources for removed items.");
+        Assert(a.Thumbnail is null && b.Thumbnail is null, "Removed items should release resource references.");
+
+        ownership.Reconcile([a]);
+        ownership.Dispose();
+        Assert(a.DisposedCount == 2 && a.Thumbnail is null, "View disposal should release remaining resources.");
+        return Task.CompletedTask;
+    }
+
+    private static Task ImageToPdf_MoveItemPreservesDuplicatePathIdentity()
+    {
+        var vm = new ImageToPdfViewModel(new ImageToPdfService(), new FakeUiPlatformServices());
+        var first = new ImageItemViewModel("/tmp/duplicate.png");
+        var second = new ImageItemViewModel("/tmp/duplicate.png");
+        vm.Images.Add(first);
+        vm.Images.Add(second);
+
+        Assert(first.Id != second.Id, "Repeated paths must still have distinct drag identities.");
+        vm.MoveItem(second, first);
+        Assert(ReferenceEquals(vm.Images[0], second), "Reorder should move the selected item instance.");
+        Assert(ReferenceEquals(vm.Images[1], first), "The other duplicate path must remain in place.");
+        return Task.CompletedTask;
+    }
+
+    private static Task PdfEditor_BusyStateDisablesPageActionsAndReload()
+    {
+        var vm = new PdfEditorViewModel(new PdfEditorService(), new FakeUiPlatformServices());
+        vm.IsLoading = true;
+        Assert(!vm.BrowsePdfCommand.CanExecute(null), "Reload should be disabled while pages are loading.");
+        Assert(!vm.ReverseOrderCommand.CanExecute(null), "Page actions should be disabled while pages are loading.");
+
+        vm.IsLoading = false;
+        Assert(vm.BrowsePdfCommand.CanExecute(null), "Reload should become available when loading ends.");
+        return Task.CompletedTask;
+    }
+
+    private static Task AutoUpdater_SelectReleaseAssetRequiresExactNameAndDigest()
+    {
+        const string json = """
+        {
+          "assets": [
+            { "name": "unrelated.exe", "browser_download_url": "https://github.com/AhmedElbehary-Dev/MarkdownConverter/releases/download/v2.2.0/unrelated.exe", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+            { "name": "MarkdownConverter-Setup-x64.exe", "browser_download_url": "https://github.com/AhmedElbehary-Dev/MarkdownConverter/releases/download/v2.2.0/MarkdownConverter-Setup-x64.exe", "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+            { "name": "markdownconverter_2.2.0_amd64.deb", "browser_download_url": "https://github.com/AhmedElbehary-Dev/MarkdownConverter/releases/download/v2.2.0/markdownconverter_2.2.0_amd64.deb", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }
+          ]
+        }
+        """;
+        using var document = JsonDocument.Parse(json);
+        var assets = document.RootElement.GetProperty("assets");
+
+        var selected = AutoUpdaterService.SelectReleaseAsset(assets, "MarkdownConverter-Setup-x64.exe");
+        Assert(selected is not null, "The exact Windows installer should be selected.");
+        var selectedAsset = selected ?? throw new InvalidOperationException("The expected installer was not selected.");
+        Assert(selectedAsset.DownloadUri.AbsolutePath.EndsWith("MarkdownConverter-Setup-x64.exe", StringComparison.Ordinal),
+            "An unrelated .exe must not be selected first.");
+        Assert(selectedAsset.Sha256.SequenceEqual(Enumerable.Repeat((byte)0xBB, 32)),
+            "The selected asset digest should come from release metadata.");
+        Assert(AutoUpdaterService.SelectReleaseAsset(assets, "MarkdownConverter-Setup-x64.zip") is null,
+            "An asset with a different name must not be selected.");
+        return Task.CompletedTask;
+    }
+
     private static MainViewModel CreateViewModel(out FakeUiPlatformServices ui)
     {
         ui = new FakeUiPlatformServices();
@@ -307,6 +393,25 @@ internal static class Program
     }
 
     private sealed record FakeOperationState(bool IsOperationActive) : IActiveOperationState;
+
+    private sealed class ThumbnailOwner
+    {
+        public IDisposable? Thumbnail { get; set; }
+        public int DisposedCount { get; set; }
+    }
+
+    private sealed class CountedResource(Action dispose) : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            dispose();
+        }
+    }
 
     private static async Task WaitForAsync(Func<bool> condition, TimeSpan timeout)
     {

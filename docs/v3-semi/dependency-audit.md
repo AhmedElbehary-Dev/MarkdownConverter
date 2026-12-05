@@ -26,7 +26,7 @@ Core: ClosedXML 0.105.0; DinkToPdf 1.0.8; Docnet.Core 2.6.0; DocumentFormat.Open
 
 The root launcher references Desktop and copies native runtime files. Tests reference Core. All project files disable NuGet audit; audited restore was explicitly enabled for this report.
 
-## Current advisories
+## Baseline advisories (historical)
 
 | Resolved transitive package | Severity | Advisory | Action |
 |---|---|---|---|
@@ -34,4 +34,15 @@ The root launcher references Desktop and copies native runtime files. Tests refe
 | System.Security.Cryptography.Pkcs 8.0.1 | High and Moderate | GHSA-846f-f764-76mx; GHSA-2fmv-rv2c-59x7 | Identify parent and patched compatible graph; prioritize remediation. |
 | Tmds.DBus.Protocol 0.20.0 | High | GHSA-xrw6-gwf8-vvr9 | Identify parent/platform reachability and patched graph. Also appears in UI spike restore. |
 
-The Phase 1 audited restore and builds emitted 11 repeated warning lines across project references for these advisories. `dotnet list package --include-transitive` confirmed the resolved package versions. The warnings were not introduced by the Semi/Ursa pins based on the observed package graph. No unrelated package updates were made. No vulnerability status is claimed beyond this restore-time audit.
+The Phase 1 audited restore and builds emitted 11 repeated warning lines across project references for these advisories. These rows describe the pre-remediation graph.
+
+## Current remediation and audit
+
+| Package | Resolved version | Dependency path | Result |
+|---|---:|---|---|
+| AngleSharp | 1.5.0 | Direct Core pin and `HtmlToOpenXml.dll` 3.3.1 | Patched for GHSA-pgww-w46g-26qg. DOCX conversion remains the relevant parser path. |
+| System.Security.Cryptography.Pkcs | 10.0.13 | Direct Core pin and PDFsharp 6.2.4 | Stable `net10.0` package patched for GHSA-846f-f764-76mx and GHSA-2fmv-rv2c-59x7. |
+| System.Formats.Asn1 | 10.0.2 | Direct Core pin; satisfies the Pkcs 10.0.13 dependency | Stable package; no audit advisory reported. |
+| Tmds.DBus.Protocol | 0.21.3 | Direct Desktop pin through Avalonia.Desktop → Avalonia.X11 → Avalonia.FreeDesktop | Patched version for GHSA-xrw6-gwf8-vvr9. Reachable on X11/Linux only. |
+
+The `net10.0` dependency graphs were confirmed with `dotnet nuget why MarkdownConverter.sln <package>`. Audited restore command `dotnet restore MarkdownConverter.sln -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -v:minimal` completed without warnings. `dotnet list MarkdownConverter.sln package --vulnerable --include-transitive` reported no vulnerable packages for Core, Desktop, or Tests. The Pkcs 11.0 RC was replaced with the patched stable 10.0.13 release to avoid an unnecessary prerelease dependency.

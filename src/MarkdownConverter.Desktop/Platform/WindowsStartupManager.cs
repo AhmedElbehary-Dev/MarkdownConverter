@@ -24,17 +24,17 @@ public static class WindowsStartupManager
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             return;
 
-        using var key = Registry.CurrentUser.OpenSubKey(RegistryRunPath, writable: true);
-        if (key == null) return;
+        using var key = Registry.CurrentUser.CreateSubKey(RegistryRunPath, writable: true)
+            ?? throw new InvalidOperationException("Windows startup settings could not be opened.");
 
         if (enable)
         {
             var exePath = Process.GetCurrentProcess().MainModule?.FileName;
-            if (!string.IsNullOrEmpty(exePath))
-            {
-                // --minimized flag tells the app to start hidden in the system tray
-                key.SetValue(AppName, $"\"{exePath}\" --minimized");
-            }
+            if (string.IsNullOrEmpty(exePath))
+                throw new InvalidOperationException("The application path could not be determined.");
+
+            // --minimized flag tells the app to start hidden in the system tray.
+            key.SetValue(AppName, $"\"{exePath}\" --minimized");
         }
         else
         {

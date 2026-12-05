@@ -1,8 +1,10 @@
-# Markdown Converter Pro
+# Nuvokitra
 
 <p align="center">
-  <img src="img/md_converter.png" alt="Markdown Converter Pro" width="120">
+  <img src="src/MarkdownConverter.Desktop/Assets/Branding/generated/app/brand_mark-128.png" alt="Nuvokitra icon" width="96">
 </p>
+
+<p align="center"><b>Everyday tools. One private workspace.</b></p>
 
 <p align="center">
   <a href="https://github.com/AhmedElbehary-Dev/MarkdownConverter/actions/workflows/ci.yml"><img src="https://github.com/AhmedElbehary-Dev/MarkdownConverter/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status"></a>
@@ -39,23 +41,9 @@
 - **Word (DOCX)** — editable documents from HTML-to-DOCX conversion
 - **Excel (XLSX)** — tables extracted into worksheets, non-table content collected in a Notes sheet
 - **Image-to-PDF** — easily combine multiple images into a single PDF document
-- **PDF Compression** — reduce PDF file sizes with customizable quality presets (integrates Ghostscript)
+- **PDF tools** — edit pages, compress PDFs with available Ghostscript or raster fallback, and combine images into PDFs
 - **Output controls** — choose folder, copy path, open after convert, overwrite toggle
 - **Progress & notifications** — inline progress indicator, custom message dialogs, and toast alerts
-
-## Screenshots
-
-### Main Window
-![Main Window](img/screen_1.png)
-
-### Quick Paste
-![Quick Paste](img/screen_2.png)
-
-### PDF Editor
-![PDF Editor](img/screen_3.png)
-
-### Auto Updater
-![Auto Updater](img/screen_4.png)
 
 ## Quick Start
 
@@ -66,7 +54,7 @@ PDF export needs the native `libwkhtmltox` runtime placed under `src/MarkdownCon
 ```bash
 dotnet restore
 dotnet build MarkdownConverter.sln
-dotnet run --project src/MarkdownConverter.Desktop/MarkdownConverter.Desktop.csproj
+dotnet run --project MarkdownConverter.csproj
 ```
 
 ## Usage

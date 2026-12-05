@@ -11,7 +11,7 @@ Specifically mention which versions of the project are currently being supported
 
 ## Reporting a Vulnerability
 
-We take the security of **Markdown Converter Pro** seriously. If you believe you have found a security vulnerability, please do NOT report it via a public issue. Instead, follow these steps:
+We take the security of **Nuvokitra** seriously. If you believe you have found a security vulnerability, please do NOT report it via a public issue. Instead, follow these steps:
 
 1. **Email us**: Please send a detailed report to `as.elbehary@gmail.com` (or the maintainer's email).
 2. **Details**: Include a description of the vulnerability, steps to reproduce, and any potential impact you've identified.

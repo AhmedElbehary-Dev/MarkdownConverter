@@ -2,17 +2,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:semi="clr-namespace:Semi.Avalonia;assembly=Semi.Avalonia"
              xmlns:ursa="clr-namespace:Ursa.Themes.Semi;assembly=Ursa.Themes.Semi"
+             xmlns:brand="using:MarkdownConverter.Desktop"
              x:Class="MarkdownConverter.Desktop.App"
              RequestedThemeVariant="Dark">
   <TrayIcon.Icons>
     <TrayIcons>
-      <TrayIcon Icon="avares://MarkdownConverter.Desktop/Assets/md_converter.ico"
-                ToolTipText="Markdown Converter Pro"
+      <TrayIcon Icon="{x:Static brand:BrandIdentity.IconUri}"
+                ToolTipText="{x:Static brand:BrandIdentity.DisplayName}"
                 Command="{Binding ToggleWindowCommand}"
                 IsVisible="True">
         <TrayIcon.Menu>
           <NativeMenu>
-            <NativeMenuItem Header="Show Markdown Converter" Command="{Binding ShowWindowCommand}" />
+            <NativeMenuItem Header="{x:Static brand:BrandIdentity.TrayShowLabel}" Command="{Binding ShowWindowCommand}" />
             <NativeMenuItemSeparator />
             <NativeMenuItem Header="Quick Paste" Command="{Binding QuickPasteCommand}" />
             <NativeMenuItemSeparator />

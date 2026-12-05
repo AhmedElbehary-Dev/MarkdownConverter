@@ -179,21 +179,24 @@ public class PdfCompressorViewModel : ViewModelBase, IActiveOperationState
 
         try
         {
-            await _compressorService.CompressAsync(InputFilePath, outputPath, quality);
+            var result = await _compressorService.CompressWithResultAsync(InputFilePath, outputPath, quality);
 
-            var compressedSize = new FileInfo(outputPath).Length;
+            var compressedSize = new FileInfo(result.OutputPath).Length;
             CompressedSizeText = PdfCompressorService.FormatFileSize(compressedSize);
+            var fallbackNotice = result.UsedRasterFallback
+                ? " Raster fallback rendered each page as an image; searchable text, links, annotations, and vector quality may be lost."
+                : string.Empty;
 
             if (compressedSize < originalSize)
             {
                 double reductionPercent = (1.0 - (double)compressedSize / originalSize) * 100;
                 ReductionText = $"↓ {reductionPercent:F1}% smaller";
-                StatusText = $"Compressed successfully! Saved {PdfCompressorService.FormatFileSize(originalSize - compressedSize)}.";
+                StatusText = $"Compressed successfully! Saved {PdfCompressorService.FormatFileSize(originalSize - compressedSize)}.{fallbackNotice}";
             }
             else
             {
                 ReductionText = "No reduction (PDF already optimized)";
-                StatusText = "Compression complete. File was already optimized — no size reduction.";
+                StatusText = $"Compression complete. File was already optimized — no size reduction.{fallbackNotice}";
             }
 
             HasResult = true;
@@ -202,7 +205,10 @@ public class PdfCompressorViewModel : ViewModelBase, IActiveOperationState
                 $"Original: {OriginalSizeText}\n" +
                 $"Compressed: {CompressedSizeText}\n" +
                 $"Reduction: {ReductionText}\n\n" +
-                $"Saved to: {outputPath}",
+                $"Saved to: {result.OutputPath}" +
+                (result.UsedRasterFallback
+                    ? "\n\nRaster fallback used. Searchable text, links, annotations, and vector quality may be lost."
+                    : string.Empty),
                 ToastKind.Success);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

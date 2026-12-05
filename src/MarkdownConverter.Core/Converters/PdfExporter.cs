@@ -136,7 +136,7 @@ public sealed class PdfExporter
                     },
                     HeaderSettings = new HeaderSettings
                     {
-                        Left = "Markdown Converter Pro",
+                        Left = "Nuvokitra",
                         Right = DateTime.Now.ToString("MMMM dd, yyyy  ·  h:mm tt"),
                         FontName = "Segoe UI",
                         FontSize = 8,
@@ -286,7 +286,7 @@ public sealed class PdfExporter
         psi.ArgumentList.Add("--margin-right");
         psi.ArgumentList.Add("16");
         psi.ArgumentList.Add("--header-left");
-        psi.ArgumentList.Add("Markdown Converter Pro");
+        psi.ArgumentList.Add("Nuvokitra");
         psi.ArgumentList.Add("--header-right");
         psi.ArgumentList.Add("[date]");
         psi.ArgumentList.Add("--header-font-name");

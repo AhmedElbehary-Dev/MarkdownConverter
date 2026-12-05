@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
 PackageIdentifier: AhmedElbehary-Dev.MarkdownConverter
 PackageVersion: 2.1.0
-PackageName: Markdown Converter Pro
+PackageName: Nuvokitra
 Publisher: MarkdownConverter Team
 License: MIT
 ShortDescription: Convert Markdown files into PDF, Word (DOCX), and Excel (XLSX) formats.

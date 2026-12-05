@@ -47,16 +47,20 @@ $manifestContent = $manifestContent -creplace 'Version="[^"]+"', "Version=`"$msi
 
 # Handle Assets
 Write-Host "Setting up assets..."
-$iconSource = "$PSScriptRoot\..\..\src\MarkdownConverter.Desktop\Assets\md_converter.png"
-if (Test-Path $iconSource) {
-    # In a real build pipeline, you'd use a tool to generate all the required sizes.
-    # For now, we copy the single png to all required names to satisfy makeappx.
-    Copy-Item $iconSource "$msixStagingDir\Assets\StoreLogo.png"
-    Copy-Item $iconSource "$msixStagingDir\Assets\Square150x150Logo.png"
-    Copy-Item $iconSource "$msixStagingDir\Assets\Square44x44Logo.png"
-    Copy-Item $iconSource "$msixStagingDir\Assets\Wide310x150Logo.png"
-} else {
-    Write-Warning "Icon not found at $iconSource. You need assets to build an MSIX."
+$brandAssets = @{
+    "StoreLogo.png" = "StoreLogo.png"
+    "Square150x150Logo.png" = "Square150x150Logo.png"
+    "Square44x44Logo.png" = "Square44x44Logo.png"
+    "Wide310x150Logo.png" = "Wide310x150Logo.png"
+}
+$brandAssetsDir = "$PSScriptRoot\..\..\src\MarkdownConverter.Desktop\Assets\Branding\generated\windows\msix"
+foreach ($asset in $brandAssets.GetEnumerator()) {
+    $assetPath = Join-Path $brandAssetsDir $asset.Value
+    if (-not (Test-Path $assetPath)) {
+        Write-Error "Required approved MSIX asset is missing: $assetPath"
+        exit 1
+    }
+    Copy-Item $assetPath (Join-Path "$msixStagingDir\Assets" $asset.Key)
 }
 
 # Find makeappx.exe

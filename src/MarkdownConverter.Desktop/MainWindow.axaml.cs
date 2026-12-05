@@ -175,7 +175,7 @@ public partial class MainWindow : UrsaWindow
             "imagepdf" => new ImageToPdfView(() => this),
             "compressor" => new PdfCompressorView(() => this),
             "pdfeditor" => new PdfEditorView(() => this) { NavigationRequested = NavigateTo },
-            "settings" => new WorkspaceNoticeView("Settings", "Settings are not available in this version."),
+            "settings" => new SettingsView(),
             _ => new WorkspaceNoticeView("Unavailable", "This feature is not available in this version.")
         };
 

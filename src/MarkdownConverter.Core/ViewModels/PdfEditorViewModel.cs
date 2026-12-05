@@ -42,13 +42,21 @@ namespace MarkdownConverter.ViewModels
         public bool IsLoading
         {
             get => _isLoading;
-            set => SetProperty(ref _isLoading, value);
+            set
+            {
+                if (SetProperty(ref _isLoading, value))
+                    RaiseAllCanExecuteChanged();
+            }
         }
 
         public bool IsExporting
         {
             get => _isExporting;
-            set => SetProperty(ref _isExporting, value);
+            set
+            {
+                if (SetProperty(ref _isExporting, value))
+                    RaiseAllCanExecuteChanged();
+            }
         }
 
         public bool IsOperationActive => IsLoading || IsExporting;
@@ -96,10 +104,10 @@ namespace MarkdownConverter.ViewModels
             _pdfEditorService = pdfEditorService;
             _platformServices = platformServices;
 
-            BrowsePdfCommand = new AsyncRelayCommand(BrowsePdfAsync);
+            BrowsePdfCommand = new AsyncRelayCommand(BrowsePdfAsync, () => !IsOperationActive);
             DeleteSelectedPagesCommand = new AsyncRelayCommand(DeleteSelectedPagesAsync, CanUseSelectedPages);
             ExtractSelectedPagesCommand = new AsyncRelayCommand(ExtractSelectedPagesAsync, CanUseSelectedPages);
-            ReverseOrderCommand = new AsyncRelayCommand(ReverseOrderAsync, () => Pages.Count > 0 && !IsExporting);
+            ReverseOrderCommand = new AsyncRelayCommand(ReverseOrderAsync, () => Pages.Count > 0 && !IsOperationActive);
             ReplacePageCommand = new AsyncRelayCommand(ReplacePageAsync, CanReplacePage);
             DuplicateSelectedCommand = new AsyncRelayCommand(DuplicateSelectedAsync, CanUseSelectedPages);
             InsertBlankPageCommand = new AsyncRelayCommand(InsertBlankPageAsync, CanInsertBlankPage);
@@ -107,6 +115,7 @@ namespace MarkdownConverter.ViewModels
 
         private void RaiseAllCanExecuteChanged()
         {
+            BrowsePdfCommand?.RaiseCanExecuteChanged();
             DeleteSelectedPagesCommand?.RaiseCanExecuteChanged();
             ExtractSelectedPagesCommand?.RaiseCanExecuteChanged();
             ReverseOrderCommand?.RaiseCanExecuteChanged();
@@ -117,6 +126,9 @@ namespace MarkdownConverter.ViewModels
 
         private async Task BrowsePdfAsync()
         {
+            if (IsOperationActive)
+                return;
+
             var result = await _platformServices.PickPdfFileAsync();
             if (string.IsNullOrEmpty(result))
                 return;
@@ -127,6 +139,10 @@ namespace MarkdownConverter.ViewModels
 
         private async Task LoadPdfPagesAsync()
         {
+            if (IsOperationActive || !HasFile)
+                return;
+
+            var filePath = FilePath;
             IsLoading = true;
             Pages.Clear();
             StatusText = "Loading PDF...";
@@ -136,10 +152,10 @@ namespace MarkdownConverter.ViewModels
             {
                 await Task.Run(() =>
                 {
-                    int pageCount = _pdfEditorService.GetPageCount(FilePath);
+                    int pageCount = _pdfEditorService.GetPageCount(filePath);
                     for (int i = 0; i < pageCount; i++)
                     {
-                        var image = _pdfEditorService.GetPageThumbnail(FilePath, i);
+                        var image = _pdfEditorService.GetPageThumbnail(filePath, i);
                         var vm = new PdfPageViewModel(image);
                         
                         vm.PropertyChanged += (s, e) =>
@@ -168,12 +184,12 @@ namespace MarkdownConverter.ViewModels
 
         private bool CanUseSelectedPages()
         {
-            return Pages.Any(p => p.IsSelected) && !IsExporting;
+            return Pages.Any(p => p.IsSelected) && !IsOperationActive;
         }
 
         private bool CanReplacePage()
         {
-            return !IsExporting && Pages.Count > 0 &&
+            return !IsOperationActive && Pages.Count > 0 &&
                    int.TryParse(ReplaceTargetPage, out int t) && t >= 1 && t <= Pages.Count &&
                    int.TryParse(ReplaceSourcePage, out int s) && s >= 1 && s <= Pages.Count &&
                    t != s;
@@ -181,7 +197,7 @@ namespace MarkdownConverter.ViewModels
 
         private bool CanInsertBlankPage()
         {
-            return !IsExporting && Pages.Count > 0 &&
+            return !IsOperationActive && Pages.Count > 0 &&
                    int.TryParse(InsertBlankPageIndex, out int idx) && idx >= 1 && idx <= Pages.Count + 1;
         }
 
@@ -191,6 +207,8 @@ namespace MarkdownConverter.ViewModels
             if (!selectedPages.Any())
                 return;
 
+            var filePath = FilePath;
+
             IsExporting = true;
             DeleteSelectedPagesCommand.RaiseCanExecuteChanged();
             StatusText = $"Exporting PDF, removing {selectedPages.Count} pages...";
@@ -198,7 +216,7 @@ namespace MarkdownConverter.ViewModels
 
             try
             {
-                var outputPath = await Task.Run(() => _pdfEditorService.DeletePagesAndExport(FilePath, selectedPages));
+                var outputPath = await Task.Run(() => _pdfEditorService.DeletePagesAndExport(filePath, selectedPages));
                 ExportSuccessMessage = $"Saved to: {outputPath}";
                 StatusText = "Export successful.";
             }
@@ -215,17 +233,20 @@ namespace MarkdownConverter.ViewModels
 
         private async Task ExtractSelectedPagesAsync()
         {
+            var filePath = FilePath;
+            var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.PageNumber).ToArray();
             await RunExportActionAsync(
                 "Exporting selected pages...",
-                () => _pdfEditorService.ExtractPagesAndExport(FilePath, Pages.Where(p => p.IsSelected).Select(p => p.PageNumber))
+                () => _pdfEditorService.ExtractPagesAndExport(filePath, selectedPages)
             );
         }
 
         private async Task ReverseOrderAsync()
         {
+            var filePath = FilePath;
             await RunExportActionAsync(
                 "Reversing page order...",
-                () => _pdfEditorService.ReverseOrderAndExport(FilePath)
+                () => _pdfEditorService.ReverseOrderAndExport(filePath)
             );
         }
 
@@ -233,26 +254,30 @@ namespace MarkdownConverter.ViewModels
         {
             int target = int.Parse(ReplaceTargetPage);
             int source = int.Parse(ReplaceSourcePage);
+            var filePath = FilePath;
             await RunExportActionAsync(
                 $"Replacing page {target} with page {source}...",
-                () => _pdfEditorService.ReplacePageAndExport(FilePath, target, source)
+                () => _pdfEditorService.ReplacePageAndExport(filePath, target, source)
             );
         }
 
         private async Task DuplicateSelectedAsync()
         {
+            var filePath = FilePath;
+            var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.PageNumber).ToArray();
             await RunExportActionAsync(
                 "Duplicating selected pages...",
-                () => _pdfEditorService.DuplicatePagesAndExport(FilePath, Pages.Where(p => p.IsSelected).Select(p => p.PageNumber))
+                () => _pdfEditorService.DuplicatePagesAndExport(filePath, selectedPages)
             );
         }
 
         private async Task InsertBlankPageAsync()
         {
             int idx = int.Parse(InsertBlankPageIndex);
+            var filePath = FilePath;
             await RunExportActionAsync(
                 $"Inserting blank page at {idx}...",
-                () => _pdfEditorService.InsertBlankPageAndExport(FilePath, idx)
+                () => _pdfEditorService.InsertBlankPageAndExport(filePath, idx)
             );
         }
 

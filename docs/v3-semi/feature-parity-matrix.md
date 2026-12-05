@@ -9,10 +9,10 @@ Baseline behavior to retain when routes are moved. “Present” is based on cod
 | Quick Paste/history | Present | Core view model/storage plus tray/window. | Preserve clipboard, persistence schema/path, search/load/delete/export. |
 | PDF page editing | Present | Core editor service/view model and separate window. | Preserve all page operations; review thumbnail ownership/disposal. |
 | Image-to-PDF | Present | Service/view model/window; formats above. | Preserve picker filters, ordering and output; assess rotate/reorder changes from old branch. |
-| PDF compression | Present | Service/view model/window. Ghostscript preferred, raster fallback may lose semantics. | Preserve presets and save/replace behavior; surface actual fallback. |
+| PDF compression | Present | Service/view model/window. Ghostscript preferred, raster fallback may lose semantics. | Presets and save/replace behavior retained; successful raster fallback is now disclosed with affected semantics. |
 | Tray/lifecycle | Present | Main window hides on close, tray has show/Quick Paste/exit; minimized startup support. | Preserve close vs explicit exit and unavailable-tray behavior. |
 | About/updater | Present | About window and update service. | Preserve version/update function; review network disclosure and verification. |
-| Settings | Partial/unclear | No coherent settings workspace found. | Audit before proposing new settings UI. |
+| Settings | Partial/unclear | Windows startup manager was present; other preference capabilities were absent. | Settings exposes existing Windows sign-in startup registration; unsupported sign-in startup is marked unavailable elsewhere. |
 | Metadata Viewer/Cleaner | Absent | No engine or metadata services found. | Defer to approved engine spike. |
 | Central navigation/breadcrumb/state | Absent on clean baseline | Separate windows, no hosted tool-view navigation. Old branch has partial navigation state. | Implement only after shell design approval. |
 

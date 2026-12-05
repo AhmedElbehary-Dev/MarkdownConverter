@@ -25,6 +25,7 @@ namespace MarkdownConverter.ViewModels
         private QuickPasteEntry? _selectedHistoryEntry;
         private string _searchQuery = string.Empty;
         private bool _isBusy;
+        private bool _isHistoryLoading;
         private string _statusText = "Ready";
         private StatusKind _statusKind = StatusKind.Neutral;
         private bool _isToastVisible;
@@ -65,8 +66,18 @@ namespace MarkdownConverter.ViewModels
 
         private async Task InitializeAsync()
         {
-            await LoadHistoryAsync();
-            await CheckClipboardForAutoFillAsync();
+            IsHistoryLoading = true;
+            StatusText = "Loading history...";
+            try
+            {
+                await LoadHistoryAsync();
+                await CheckClipboardForAutoFillAsync();
+                StatusText = "Ready";
+            }
+            finally
+            {
+                IsHistoryLoading = false;
+            }
         }
 
         public void Dispose()
@@ -106,6 +117,24 @@ namespace MarkdownConverter.ViewModels
 
         public ObservableCollection<QuickPasteEntry> History { get; } = new();
 
+        public bool IsHistoryLoading
+        {
+            get => _isHistoryLoading;
+            private set
+            {
+                if (SetProperty(ref _isHistoryLoading, value))
+                    OnPropertyChanged(nameof(IsHistoryEmpty));
+            }
+        }
+
+        public bool IsHistoryEmpty => !IsHistoryLoading && History.Count == 0;
+
+        public bool HasHistory => History.Count > 0;
+
+        public string EmptyHistoryText => _allHistory.Count == 0
+            ? "No notes saved yet."
+            : "No notes match your search.";
+
         public QuickPasteEntry? SelectedHistoryEntry
         {
             get => _selectedHistoryEntry;
@@ -120,6 +149,7 @@ namespace MarkdownConverter.ViewModels
                 if (SetProperty(ref _searchQuery, value))
                 {
                     FilterHistory();
+                OnPropertyChanged(nameof(EmptyHistoryText));
                 }
             }
         }
@@ -194,6 +224,9 @@ namespace MarkdownConverter.ViewModels
             {
                 History.Add(item);
             }
+            OnPropertyChanged(nameof(IsHistoryEmpty));
+            OnPropertyChanged(nameof(HasHistory));
+            OnPropertyChanged(nameof(EmptyHistoryText));
         }
 
         private async Task CheckClipboardForAutoFillAsync()

@@ -57,9 +57,9 @@ cat <<EOF > "$APPDIR/usr/share/applications/$APP_ID.desktop"
 [Desktop Entry]
 Version=1.1
 Type=Application
-Name=Markdown Converter
-GenericName=Markdown Converter
-Comment=Convert Markdown to PDF, Word, and Excel
+Name=Nuvokitra
+GenericName=Private workspace tools
+Comment=Everyday tools. One private workspace.
 Exec=markdownconverter %F
 Icon=$APP_ID
 Terminal=false
@@ -76,15 +76,15 @@ cp "$APPDIR/usr/share/applications/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
 
 # Handle icon - prefer PNG
 ICON_FOUND=false
-ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/md_converter.png"
+ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/Branding/generated/linux/hicolor/256x256/apps/markdownconverter.png"
 if [ ! -f "$ICON_SOURCE" ]; then
-    ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/md_converter.ico"
+    ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/Branding/generated/windows/app.ico"
 fi
 
 if [ -f "$ICON_SOURCE" ]; then
-    ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/md_converter.png"
+    ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/Branding/generated/linux/hicolor/256x256/apps/markdownconverter.png"
     if [ ! -f "$ICON_SOURCE" ]; then
-        ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/md_converter.ico"
+        ICON_SOURCE="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/Branding/generated/windows/app.ico"
     fi
     
     # Convert .ico to .png if ImageMagick is available and source is .ico
@@ -112,12 +112,12 @@ cat <<EOF > "$APPDIR/usr/share/metainfo/$APP_ID.appdata.xml"
   <id>$APP_ID</id>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
-  <name>Markdown Converter</name>
-  <summary>Convert Markdown to PDF, Word, and Excel</summary>
+  <name>Nuvokitra</name>
+  <summary>Everyday tools. One private workspace.</summary>
   <description>
     <p>
-      Markdown Converter Pro is a cross-platform desktop application that converts
-      Markdown files into PDF, Word (DOCX), and Excel (XLSX) formats.
+      Nuvokitra is a private desktop workspace with Markdown Converter,
+      Quick Paste, Image to PDF, and PDF tools.
     </p>
     <p>Features:</p>
     <ul>
@@ -139,7 +139,7 @@ EOF
 # Create AppRun script with proper environment setup
 cat <<'APPRUN' > "$APPDIR/AppRun"
 #!/bin/bash
-SELF="$(readlink -f "$0")
+SELF="$(readlink -f "$0")"
 APPDIR="${SELF%/*}"
 
 # Set up environment

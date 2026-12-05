@@ -5,10 +5,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationIcon>Assets\md_converter.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\Branding\generated\windows\app.ico</ApplicationIcon>
     <NuGetAudit>false</NuGetAudit>
     <NoWarn>$(NoWarn);NU1510</NoWarn>
     <Version>2.1.1</Version>
+    <AssemblyTitle>Nuvokitra</AssemblyTitle>
+    <Product>Nuvokitra</Product>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
@@ -31,10 +33,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Keep approved source masters out of the executable. Phase 2.3 will wire generated resources. -->
+    <!-- Include only generated assets currently used by the application. Keep approved source masters out. -->
     <AvaloniaResource Include="Assets\Icons\**\*" />
-    <AvaloniaResource Include="Assets\md_converter.png" />
-    <!-- Assets\md_converter.ico is added by Avalonia from ApplicationIcon above. -->
+    <AvaloniaResource Include="Assets\Branding\generated\app\brand_mark-256.png" />
+    <AvaloniaResource Include="Assets\Branding\generated\app\logo_with_slogan-1024w.png" />
+    <!-- Also embed a normal URI-addressable copy; ApplicationIcon alone uses Avalonia's private default-icon key. -->
+    <AvaloniaResource Include="Assets\Branding\generated\windows\app.ico" />
     <None Include="runtimes\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

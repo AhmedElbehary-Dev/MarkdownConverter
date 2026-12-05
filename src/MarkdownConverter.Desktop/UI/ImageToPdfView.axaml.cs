@@ -17,6 +17,11 @@ namespace MarkdownConverter.Desktop.UI
     {
         private Point? _dragStartPoint;
         private ImageItemViewModel? _dragSourceItem;
+        private readonly ThumbnailOwnership<ImageItemViewModel> _thumbnails = new(
+            item => item.UiThumbnail as IDisposable,
+            (item, resource) => item.UiThumbnail = resource,
+            CreateThumbnail);
+        private const string DragIdentityFormat = "application/x-markdownconverter-image-id";
 
         public ImageToPdfView() : this(MainWindowOwnerProvider.GetMainWindow)
         {
@@ -38,32 +43,28 @@ namespace MarkdownConverter.Desktop.UI
 
         private void Images_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            if (e.OldItems != null)
+            if (ViewModel is not { } viewModel)
             {
-                foreach (ImageItemViewModel item in e.OldItems)
-                {
-                    (item.UiThumbnail as IDisposable)?.Dispose();
-                    item.UiThumbnail = null;
-                }
+                return;
             }
 
-            if (e.NewItems != null)
+            _thumbnails.Reconcile(viewModel.Images);
+        }
+
+        private static IDisposable? CreateThumbnail(ImageItemViewModel item)
+        {
+            if (string.IsNullOrEmpty(item.FilePath))
+                return null;
+
+            try
             {
-                foreach (ImageItemViewModel item in e.NewItems)
-                {
-                    if (item.UiThumbnail == null && !string.IsNullOrEmpty(item.FilePath))
-                    {
-                        try
-                        {
-                            using var stream = System.IO.File.OpenRead(item.FilePath);
-                            item.UiThumbnail = Bitmap.DecodeToWidth(stream, 300);
-                        }
-                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"Failed to load thumbnail: {ex.Message}");
-                        }
-                    }
-                }
+                using var stream = System.IO.File.OpenRead(item.FilePath);
+                return Bitmap.DecodeToWidth(stream, 300);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to load thumbnail: {ex.Message}");
+                return null;
             }
         }
 
@@ -99,8 +100,7 @@ namespace MarkdownConverter.Desktop.UI
             }
 
             var dragData = new DataObject();
-            dragData.Set("application/x-markdownconverter-image-path", _dragSourceItem.FilePath);
-            dragData.Set(DataFormats.Text, _dragSourceItem.FilePath);
+            dragData.Set(DragIdentityFormat, _dragSourceItem.Id.ToString("N"));
 
             await DragDrop.DoDragDrop(e, dragData, DragDropEffects.Move);
 
@@ -124,16 +124,13 @@ namespace MarkdownConverter.Desktop.UI
                 return;
             }
 
-            var sourcePath = e.Data.Get("application/x-markdownconverter-image-path") as string
-                ?? e.Data.Get(DataFormats.Text) as string;
-
-            if (string.IsNullOrWhiteSpace(sourcePath))
+            if (!TryGetDragIdentity(e, out var sourceId))
             {
                 e.Handled = true;
                 return;
             }
 
-            var sourceItem = viewModel.Images.FirstOrDefault(i => string.Equals(i.FilePath, sourcePath, StringComparison.OrdinalIgnoreCase));
+            var sourceItem = viewModel.Images.FirstOrDefault(i => i.Id == sourceId);
             if (sourceItem != null)
             {
                 viewModel.MoveItem(sourceItem, targetItem);
@@ -151,30 +148,27 @@ namespace MarkdownConverter.Desktop.UI
                 return false;
             }
 
-            var sourcePath = e.Data.Get("application/x-markdownconverter-image-path") as string
-                ?? e.Data.Get(DataFormats.Text) as string;
-
-            if (string.IsNullOrWhiteSpace(sourcePath))
+            if (!TryGetDragIdentity(e, out var sourceId))
             {
                 return false;
             }
 
-            return !string.Equals(sourcePath, targetItem.FilePath, StringComparison.OrdinalIgnoreCase);
+            return sourceId != targetItem.Id;
+        }
+
+        private static bool TryGetDragIdentity(DragEventArgs e, out Guid identity)
+        {
+            var value = e.Data.Get(DragIdentityFormat) as string;
+            return Guid.TryParseExact(value, "N", out identity);
         }
 
         public void Dispose()
         {
-            if (DataContext is not ImageToPdfViewModel viewModel)
+            if (DataContext is ImageToPdfViewModel viewModel)
             {
-                return;
+                viewModel.Images.CollectionChanged -= Images_CollectionChanged;
             }
-
-            viewModel.Images.CollectionChanged -= Images_CollectionChanged;
-            foreach (var image in viewModel.Images)
-            {
-                (image.UiThumbnail as IDisposable)?.Dispose();
-                image.UiThumbnail = null;
-            }
+            _thumbnails.Dispose();
         }
     }
 }

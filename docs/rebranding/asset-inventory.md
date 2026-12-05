@@ -2,9 +2,9 @@
 
 ## Provenance and source verification
 
-Archive: `C:\Users\Elbehary\Downloads\Nuvokitra_Approved_Brand_Assets.zip`  
-Archive SHA-256: `24401852fbac2f8211225dbc2ac875cbc20f9eef350fb6008ffbc4cc8910ae93`  
-ZIP integrity: passed; exactly four root PNG entries.  
+- Archive: `C:\Users\Elbehary\Downloads\Nuvokitra_Approved_Brand_Assets.zip`
+- Archive SHA-256: `24401852fbac2f8211225dbc2ac875cbc20f9eef350fb6008ffbc4cc8910ae93`
+- ZIP integrity: passed; exactly four root PNG entries.
 Source import: `src/MarkdownConverter.Desktop/Assets/Branding/source/`; each imported file is byte-for-byte identical to the archive entry.
 
 | Source | Dimensions | Mode | SHA-256 |
@@ -41,6 +41,6 @@ The exact comparison is automated by `scripts/generate-brand-assets.py`; no resi
 
 Generated dimensions and SHA-256 values are recorded in `asset-manifest.json`. Linux hicolor and tray variants intentionally repeat the same PNG bytes at the platform-required resource paths; there is no separate artwork or color treatment.
 
-## Runtime inclusion
+## Runtime inclusion and migration
 
-The four high-resolution sources and all generated files are excluded from `AvaloniaResource` by the desktop project’s explicit resource list. Existing legacy image and ICO references remain available for the Phase 2.3 migration. The prepared approved derivatives are staged for packaging/reference migration in that phase; no current executable, tray, window, or installer branding was changed here.
+The source masters and unused generated derivatives remain excluded from `AvaloniaResource`. Runtime resources include `app/brand_mark-256.png`, `app/logo_with_slogan-1024w.png`, and a URI-addressable `windows/app.ico`. The ICO is also configured as the Desktop and root launcher application icon; Avalonia's `ApplicationIcon` entry alone uses a private key and does not satisfy the URI used by tray/window icons. MSIX assets, Linux hicolor icons, installer icons, tray/window icons, sidebar/About/Overview logos, and the README icon use generated derivatives. Legacy `src/MarkdownConverter.Desktop/Assets/md_converter.png` and `.ico` were removed after source and packaging references were migrated. The separate `img/md_converter.png` remains because a Markdown fixture references it.

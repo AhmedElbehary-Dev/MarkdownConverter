@@ -4,6 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:conv="using:MarkdownConverter.Desktop.Converters"
         xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
+             xmlns:brand="using:MarkdownConverter.Desktop"
         x:Class="MarkdownConverter.Desktop.UI.QuickPasteView"
         mc:Ignorable="d">
   <UserControl.Resources>
@@ -29,7 +30,7 @@
                 Background="White"
                 BorderBrush="{DynamicResource StrokeBrush}"
                 BorderThickness="1">
-          <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png" Stretch="Uniform" Margin="6" />
+          <Image Source="{x:Static brand:BrandIdentity.MarkUri}" Stretch="Uniform" Margin="6" />
         </Border>
 
         <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="12,0">
@@ -106,7 +107,9 @@
                    Margin="0,0,0,12" />
 
           <Border Grid.Row="2" Classes="subtle" Padding="8">
-            <ListBox ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistoryEntry}">
+            <Grid>
+              <ListBox ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistoryEntry}"
+                       IsVisible="{Binding HasHistory}">
               <ListBox.ItemTemplate>
                 <DataTemplate>
                   <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
@@ -120,7 +123,17 @@
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
-            </ListBox>
+              </ListBox>
+              <TextBlock Text="Loading saved notes..." Classes="secondary"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsVisible="{Binding IsHistoryLoading}" />
+              <StackPanel IsVisible="{Binding IsHistoryEmpty}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                <TextBlock Text="{Binding EmptyHistoryText}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="Saved notes will appear here."
+                           Classes="secondary" TextWrapping="Wrap" MaxWidth="220" TextAlignment="Center" />
+              </StackPanel>
+            </Grid>
           </Border>
         </Grid>
       </Border>

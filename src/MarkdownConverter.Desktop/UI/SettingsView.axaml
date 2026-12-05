@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:brand="using:MarkdownConverter.Desktop"
+             x:Class="MarkdownConverter.Desktop.UI.SettingsView">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="22" Spacing="14" MaxWidth="680">
+      <TextBlock Text="Application" FontSize="16" FontWeight="SemiBold" />
+      <Border Classes="card" Padding="16">
+        <StackPanel Spacing="8">
+          <CheckBox x:Name="StartWithWindowsToggle"
+                    Content="{x:Static brand:BrandIdentity.StartupSettingLabel}"
+                    AutomationProperties.Name="{x:Static brand:BrandIdentity.StartupSettingLabel}" />
+          <TextBlock Text="Starts the app in the system tray using the existing Windows startup entry."
+                     Classes="secondary" TextWrapping="Wrap" Margin="22,0,0,0" />
+          <TextBlock x:Name="AvailabilityText" Classes="muted" TextWrapping="Wrap" />
+          <TextBlock x:Name="StatusText" Classes="secondary" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

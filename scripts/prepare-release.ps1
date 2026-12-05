@@ -42,7 +42,7 @@ if ($changes) {
 $mdContent = @"
 ## Release v$verClean ($today)
 
-This release of **Markdown Converter Pro** includes the following updates:
+This release of **Nuvokitra** includes the following updates:
 
 ### Features and Improvements
 $features

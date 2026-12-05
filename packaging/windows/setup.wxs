@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="MarkdownConverter" Manufacturer="MarkdownConverter Team" Version="2.1.0" UpgradeCode="783eb077-d4fa-4dc4-bbf8-661cd9dc6ee8">
+  <Package Name="Nuvokitra" Manufacturer="MarkdownConverter Team" Version="2.1.0" UpgradeCode="783eb077-d4fa-4dc4-bbf8-661cd9dc6ee8">
     <MajorUpgrade 
       DowngradeErrorMessage="A newer version is already installed." 
       AllowDowngrades="no"
@@ -10,7 +10,7 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/AhmedElbehary-Dev/MarkdownConverter" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
 
-    <Icon Id="AppIcon.ico" SourceFile="..\..\src\MarkdownConverter.Desktop\Assets\md_converter.ico" />
+    <Icon Id="AppIcon.ico" SourceFile="..\..\src\MarkdownConverter.Desktop\Assets\Branding\generated\windows\app.ico" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="MarkdownConverter">
@@ -22,11 +22,11 @@
     </StandardDirectory>
 
     <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="ProgramMenuMarkdownConverter" Name="MarkdownConverter">
+      <Directory Id="ProgramMenuMarkdownConverter" Name="Nuvokitra">
         <Component Id="ApplicationShortcut" Guid="983eb077-d4fa-4dc4-bbf8-661cd9dc6ee9">
           <Shortcut 
             Id="ApplicationStartMenuShortcut" 
-            Name="MarkdownConverter" 
+            Name="Nuvokitra"
             Description="Markdown to PDF, Word, and Excel Converter" 
             Target="[INSTALLFOLDER]MarkdownConverter.exe" 
             WorkingDirectory="INSTALLFOLDER" 
@@ -43,7 +43,7 @@
         <Condition>DESKTOP_SHORTCUT</Condition>
         <Shortcut 
           Id="DesktopShortcut" 
-          Name="MarkdownConverter" 
+            Name="Nuvokitra"
           Description="Markdown to PDF, Word, and Excel Converter" 
           Target="[INSTALLFOLDER]MarkdownConverter.exe" 
           WorkingDirectory="INSTALLFOLDER" 

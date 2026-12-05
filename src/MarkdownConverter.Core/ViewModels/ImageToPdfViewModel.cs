@@ -260,11 +260,14 @@ namespace MarkdownConverter.ViewModels
 
                 IsProcessing = true;
                 StatusText = "Combining images to PDF...";
+                var conversionInputs = Images
+                    .Select(image => (image.FilePath, image.RotationDegrees))
+                    .ToArray();
 
                 await Task.Run(() =>
                 {
                     _imageToPdfService.CombineImagesToPdf(
-                        Images.Select(i => (i.FilePath, i.RotationDegrees)),
+                        conversionInputs,
                         outputPath);
                 });
 

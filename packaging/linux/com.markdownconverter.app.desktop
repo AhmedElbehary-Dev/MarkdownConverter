@@ -1,9 +1,9 @@
 [Desktop Entry]
 Version=1.1
 Type=Application
-Name=Markdown Converter
-GenericName=Markdown Converter
-Comment=Convert Markdown to PDF, Word, and Excel
+Name=Nuvokitra
+GenericName=Private workspace tools
+Comment=Everyday tools. One private workspace.
 Exec=markdownconverter %F
 Icon=com.markdownconverter.app
 Terminal=false

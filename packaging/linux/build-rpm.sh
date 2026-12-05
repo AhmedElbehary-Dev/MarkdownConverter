@@ -11,8 +11,8 @@ PROJECT_ROOT="$SCRIPT_DIR/../.."
 PUBLISH_DIR="$PROJECT_ROOT/bin/Release/net10.0/linux-x64/publish"
 OUTPUT_DIR="$PROJECT_ROOT/release"
 SPEC_FILE="$SCRIPT_DIR/markdownconverter.spec"
-ICON_PNG="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/md_converter.png"
-ICON_ICO="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/md_converter.ico"
+ICON_PNG="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/Branding/generated/linux/hicolor/256x256/apps/markdownconverter.png"
+ICON_ICO="$PROJECT_ROOT/src/MarkdownConverter.Desktop/Assets/Branding/generated/windows/app.ico"
 
 # Check publish dir exists
 if [ ! -d "$PUBLISH_DIR" ]; then

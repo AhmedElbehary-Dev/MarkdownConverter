@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
+             xmlns:brand="using:MarkdownConverter.Desktop"
         xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
         xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
         x:Class="MarkdownConverter.Desktop.UI.ImageToPdfView"
@@ -15,7 +16,7 @@
     <Border Grid.Row="0" Classes="card" Padding="12">
       <Grid ColumnDefinitions="Auto,*,Auto">
         <Border Width="48" Height="48" CornerRadius="12" Background="White" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
-          <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png" Stretch="Uniform" Margin="6" />
+          <Image Source="{x:Static brand:BrandIdentity.MarkUri}" Stretch="Uniform" Margin="6" />
         </Border>
 
         <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="12,0">

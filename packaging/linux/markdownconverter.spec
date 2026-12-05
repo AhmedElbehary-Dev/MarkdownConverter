@@ -1,15 +1,16 @@
 Name:           markdownconverter
 Version:        %{_version}
 Release:        1%{?dist}
-Summary:        Convert Markdown to PDF, Word, and Excel
+Summary:        Private workspace with Markdown, image, and PDF tools
 License:        MIT
 URL:            https://github.com/AhmedElbehary-Dev/MarkdownConverter
 BuildArch:      x86_64
 Requires:       libc.so.6()(64bit), libstdc++.so.6()(64bit)
 
 %description
-Markdown Converter Pro is a cross-platform desktop application that converts
-Markdown files into PDF, Word (DOCX), and Excel (XLSX) formats. Features
+Nuvokitra is a cross-platform desktop workspace for everyday private tools.
+It includes Markdown Converter, Quick Paste, Image to PDF, and PDF tools.
+Features
 include drag-and-drop support, quick paste functionality, and offline operation.
 
 %install
@@ -31,8 +32,8 @@ cat <<EOF > %{buildroot}/usr/share/applications/markdownconverter.desktop
 [Desktop Entry]
 Version=1.1
 Type=Application
-Name=Markdown Converter
-GenericName=Markdown Converter
+Name=Nuvokitra
+GenericName=Private workspace tools
 Comment=Convert Markdown to PDF, Word, and Excel
 Exec=/usr/bin/markdownconverter %F
 Icon=markdownconverter
