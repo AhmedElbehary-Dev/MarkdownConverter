@@ -64,6 +64,12 @@ public partial class MainWindow : UrsaWindow
             return false;
         }
 
+        // The warning is modal and owned by this window. Restore the owner first
+        // so Exit from the tray cannot leave the warning hidden behind its owner.
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+
         _exitNoticeOpen = true;
         try
         {
