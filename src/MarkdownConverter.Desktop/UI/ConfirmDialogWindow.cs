@@ -60,7 +60,7 @@ public sealed class ConfirmDialogWindow : Window
                         Text = title,
                         FontWeight = FontWeight.SemiBold,
                         Foreground = accent,
-                        FontSize = 18,
+                        FontSize = 16,
                         Margin = new Thickness(0, 0, 0, 12)
                     },
                     new ScrollViewer

@@ -8,7 +8,7 @@ using MarkdownConverter.Platform;
 
 namespace MarkdownConverter.ViewModels
 {
-    public class PdfEditorViewModel : ViewModelBase
+    public class PdfEditorViewModel : ViewModelBase, IActiveOperationState
     {
         private readonly PdfEditorService _pdfEditorService;
         private readonly IUiPlatformServices _platformServices;
@@ -50,6 +50,8 @@ namespace MarkdownConverter.ViewModels
             get => _isExporting;
             set => SetProperty(ref _isExporting, value);
         }
+
+        public bool IsOperationActive => IsLoading || IsExporting;
 
         public string StatusText
         {

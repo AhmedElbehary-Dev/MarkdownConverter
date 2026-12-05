@@ -18,11 +18,16 @@ namespace MarkdownConverter.Desktop.UI
         private Point? _dragStartPoint;
         private ImageItemViewModel? _dragSourceItem;
 
-        public ImageToPdfView()
+        public ImageToPdfView() : this(MainWindowOwnerProvider.GetMainWindow)
         {
+        }
+
+        public ImageToPdfView(Func<Window?> getOwner)
+        {
+            ArgumentNullException.ThrowIfNull(getOwner);
             InitializeComponent();
             
-            var platformServices = new AvaloniaUiPlatformServices(() => TopLevel.GetTopLevel(this) as Window);
+            var platformServices = new AvaloniaUiPlatformServices(getOwner);
             var imageToPdfService = new ImageToPdfService();
             var viewModel = new ImageToPdfViewModel(imageToPdfService, platformServices);
             

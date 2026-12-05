@@ -19,12 +19,12 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,*,Auto" Margin="18">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="14">
     <!-- Header -->
-    <Border Grid.Row="0" Classes="card" Padding="16">
+    <Border Grid.Row="0" Classes="card" Padding="12">
       <Grid ColumnDefinitions="Auto,*,Auto">
-        <Border Width="56"
-                Height="56"
+        <Border Width="48"
+                Height="48"
                 CornerRadius="12"
                 Background="White"
                 BorderBrush="{DynamicResource StrokeBrush}"
@@ -32,8 +32,8 @@
           <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png" Stretch="Uniform" Margin="6" />
         </Border>
 
-        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center" Margin="16,0,16,0">
-          <TextBlock Text="Quick Paste" FontSize="20" FontWeight="SemiBold" />
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="12,0">
+          <TextBlock Text="Quick Paste" FontSize="18" FontWeight="SemiBold" />
           <TextBlock Text="Paste your markdown directly to save or export without files" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
         </StackPanel>
 
@@ -46,18 +46,18 @@
     </Border>
 
     <!-- Main Content -->
-    <Grid Grid.Row="1" Margin="0,16,0,12" ColumnDefinitions="2*,18,*">
+    <Grid Grid.Row="1" Margin="0,12,0,10" ColumnDefinitions="2*,12,*">
       
       <!-- Left Column: Editor -->
-      <Border Grid.Column="0" Classes="card" Padding="16">
+      <Border Grid.Column="0" Classes="card" Padding="12">
         <Grid RowDefinitions="Auto,*,Auto">
-          <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,12">
-            <TextBlock Text="Document Title" FontWeight="SemiBold" FontSize="15" />
+          <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,8">
+            <TextBlock Text="Document Title" FontWeight="SemiBold" FontSize="14" />
             <TextBox Text="{Binding Title}" Watermark="Auto-detected from headings..." />
           </StackPanel>
 
           <!-- Wrap in border to avoid Avalonia selection bug with padded text wrapping -->
-          <Border Grid.Row="1" Background="#202733" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8">
+          <Border Grid.Row="1" Background="#202733" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6">
             <TextBox Text="{Binding MarkdownContent}" 
                      AcceptsReturn="True" 
                      TextWrapping="Wrap" 
@@ -69,11 +69,11 @@
                      Padding="0" />
           </Border>
 
-          <Border Grid.Row="2" Classes="subtle" Margin="0,14,0,0" Padding="12">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
-              <StackPanel Grid.Column="0" Spacing="6" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Grid.Row="2" Classes="subtle" Margin="0,10,0,0" Padding="8">
+            <Grid RowDefinitions="Auto,Auto">
+              <StackPanel Grid.Row="0" Spacing="8" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="Export Format:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                <ComboBox ItemsSource="{Binding Formats}"
+                <ComboBox Width="94" ItemsSource="{Binding Formats}"
                           SelectedValue="{Binding SelectedFormat}"
                           SelectedValueBinding="{Binding Value}"
                           VerticalAlignment="Center">
@@ -85,18 +85,20 @@
                 </ComboBox>
               </StackPanel>
               
-              <Button Grid.Column="2" Content="Clear" Classes="flat" Command="{Binding ClearEditorCommand}" Margin="8,0,0,0" />
-              <Button Grid.Column="3" Content="Save Only" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
-              <Button Grid.Column="4" Content="Save &amp; Export" Classes="primary" Command="{Binding SaveAndExportCommand}" Margin="8,0,0,0" />
+              <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6" Margin="0,6,0,0">
+                <Button Content="Clear" Classes="flat compact" Command="{Binding ClearEditorCommand}" />
+                <Button Content="Save Only" Classes="compact" Command="{Binding SaveCommand}" />
+                <Button Content="Save &amp; Export" Classes="primary compact" Command="{Binding SaveAndExportCommand}" />
+              </StackPanel>
             </Grid>
           </Border>
         </Grid>
       </Border>
 
       <!-- Right Column: History -->
-      <Border Grid.Column="2" Classes="card" Padding="16">
+      <Border Grid.Column="2" Classes="card" Padding="12">
         <Grid RowDefinitions="Auto,Auto,*">
-          <TextBlock Grid.Row="0" Text="History Library" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12" />
+          <TextBlock Grid.Row="0" Text="History Library" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8" />
 
           <TextBox Grid.Row="1" 
                    Text="{Binding SearchQuery}" 
@@ -112,8 +114,8 @@
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding CreatedAt, StringFormat='{}{0:MMM dd, yyyy}'}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                     
                     <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                      <Button Content="Load" Command="{Binding $parent[Window].((vm:QuickPasteViewModel)DataContext).LoadEntryCommand}" CommandParameter="{Binding}" Classes="flat" Padding="8,4" FontSize="11" />
-                      <Button Content="Del" Command="{Binding $parent[Window].((vm:QuickPasteViewModel)DataContext).DeleteEntryCommand}" CommandParameter="{Binding}" Classes="flat" Padding="8,4" FontSize="11" Foreground="#FF5555" BorderBrush="#FF5555" />
+                      <Button Content="Load" Command="{Binding $parent[Window].((vm:QuickPasteViewModel)DataContext).LoadEntryCommand}" CommandParameter="{Binding}" Classes="flat compact" />
+                      <Button Content="Del" Command="{Binding $parent[Window].((vm:QuickPasteViewModel)DataContext).DeleteEntryCommand}" CommandParameter="{Binding}" Classes="flat compact" Foreground="#FF5555" BorderBrush="#FF5555" />
                     </StackPanel>
                   </Grid>
                 </DataTemplate>

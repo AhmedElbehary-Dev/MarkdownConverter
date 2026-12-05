@@ -59,7 +59,7 @@ public class TrayIconViewModel
         }
     }
 
-    private void ExitApp()
+    private async void ExitApp()
     {
         if (Application.Current?.ApplicationLifetime
             is IClassicDesktopStyleApplicationLifetime desktop)
@@ -67,6 +67,11 @@ public class TrayIconViewModel
             // Signal the main window to allow close instead of hiding to tray
             if (desktop.MainWindow is MainWindow mainWindow)
             {
+                if (!await mainWindow.RequestExplicitExitAsync())
+                {
+                    return;
+                }
+
                 mainWindow.IsShuttingDown = true;
             }
 

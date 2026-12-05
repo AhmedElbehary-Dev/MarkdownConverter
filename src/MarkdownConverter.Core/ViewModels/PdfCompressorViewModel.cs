@@ -6,7 +6,7 @@ using MarkdownConverter.Platform;
 
 namespace MarkdownConverter.ViewModels;
 
-public class PdfCompressorViewModel : ViewModelBase
+public class PdfCompressorViewModel : ViewModelBase, IActiveOperationState
 {
     private readonly PdfCompressorService _compressorService;
     private readonly IUiPlatformServices _platformServices;
@@ -53,6 +53,8 @@ public class PdfCompressorViewModel : ViewModelBase
             }
         }
     }
+
+    public bool IsOperationActive => IsCompressing;
 
     public string OriginalSizeText
     {

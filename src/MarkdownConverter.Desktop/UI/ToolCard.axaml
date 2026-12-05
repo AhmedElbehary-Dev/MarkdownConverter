@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+             x:Class="MarkdownConverter.Desktop.UI.ToolCard">
+  <Button x:Name="CardButton"
+          Classes="toolCard"
+          IsEnabled="{Binding IsAvailable}"
+          AutomationProperties.Name="{Binding Title}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+      <Border Width="44" Height="44" CornerRadius="12"
+              Background="{Binding IconSurface}"
+              HorizontalAlignment="Left">
+        <svg:Svg Path="{Binding IconSource}"
+                 Width="23" Height="23"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center" />
+      </Border>
+      <TextBlock Grid.Row="1" Text="{Binding Title}"
+                 FontSize="15" FontWeight="SemiBold"
+                 Margin="0,8,0,0"
+                 TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Row="2" Text="{Binding Description}"
+                 Classes="secondary"
+                 FontSize="12"
+                 Margin="0,4,0,6"
+                 TextWrapping="Wrap"
+                 VerticalAlignment="Top" />
+      <Border Grid.Row="3"
+              IsVisible="{Binding !IsAvailable}"
+              Background="{DynamicResource PanelRaised}"
+              BorderBrush="{DynamicResource Stroke}"
+              BorderThickness="1"
+              CornerRadius="6"
+              Padding="7,3"
+              HorizontalAlignment="Left">
+        <TextBlock Text="COMING SOON"
+                   FontSize="9"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource TextSecondary}" />
+      </Border>
+    </Grid>
+  </Button>
+</UserControl>

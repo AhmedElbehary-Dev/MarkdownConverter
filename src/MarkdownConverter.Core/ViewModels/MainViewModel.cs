@@ -26,7 +26,7 @@ namespace MarkdownConverter.ViewModels
         Error
     }
 
-    public class MainViewModel : ViewModelBase, IDisposable
+    public class MainViewModel : ViewModelBase, IDisposable, IActiveOperationState
     {
         private readonly IUiPlatformServices _uiPlatformServices;
         private readonly ConversionService _conversionService;
@@ -258,6 +258,8 @@ namespace MarkdownConverter.ViewModels
                 }
             }
         }
+
+        public bool IsOperationActive => IsBusy;
 
         public double Progress
         {

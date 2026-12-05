@@ -12,7 +12,7 @@ using System.Collections.Generic;
 
 namespace MarkdownConverter.ViewModels
 {
-    public class QuickPasteViewModel : ViewModelBase, IDisposable
+    public class QuickPasteViewModel : ViewModelBase, IDisposable, IActiveOperationState
     {
         private readonly IUiPlatformServices _uiPlatformServices;
         private readonly ConversionService _conversionService;
@@ -135,6 +135,8 @@ namespace MarkdownConverter.ViewModels
                 }
             }
         }
+
+        public bool IsOperationActive => IsBusy;
 
         public string StatusText
         {

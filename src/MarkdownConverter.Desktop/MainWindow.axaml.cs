@@ -8,11 +8,13 @@ using MarkdownConverter.Desktop.Platform;
 using MarkdownConverter.Desktop.UI;
 using MarkdownConverter.Services;
 using MarkdownConverter.ViewModels;
+using MarkdownConverter.Platform;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using Ursa.Controls;
 
 namespace MarkdownConverter.Desktop;
@@ -22,7 +24,9 @@ public partial class MainWindow : UrsaWindow
     private readonly WorkspaceNavigationState _navigation = new();
     private readonly Dictionary<string, Control> _pages = new(StringComparer.Ordinal);
     private readonly Func<Func<Window?>, MainViewModel> _viewModelFactory;
+    private AvaloniaUiPlatformServices _platformServices = null!;
     private bool _linuxDesktopIdentityApplied;
+    private bool _exitNoticeOpen;
 
     public MainWindow()
         : this(getOwner => new MainViewModel(new ConversionService(), new AvaloniaUiPlatformServices(getOwner)))
@@ -33,6 +37,7 @@ public partial class MainWindow : UrsaWindow
     {
         _viewModelFactory = viewModelFactory ?? throw new ArgumentNullException(nameof(viewModelFactory));
         InitializeComponent();
+        _platformServices = new AvaloniaUiPlatformServices(() => this);
         AppVersionText.Text = GetVersionText();
         Opened += MainWindow_Opened;
         Closing += MainWindow_Closing;
@@ -41,6 +46,38 @@ public partial class MainWindow : UrsaWindow
     }
 
     internal bool IsShuttingDown { get; set; }
+
+    internal async Task<bool> RequestExplicitExitAsync()
+    {
+        var operations = _pages.Values
+            .OfType<ContentControl>()
+            .Select(page => page.DataContext)
+            .OfType<IActiveOperationState>();
+
+        if (ActiveOperationGuard.CanExit(operations))
+        {
+            return true;
+        }
+
+        if (_exitNoticeOpen)
+        {
+            return false;
+        }
+
+        _exitNoticeOpen = true;
+        try
+        {
+            await _platformServices.ShowMessageAsync(
+                "A file operation is still running. Let it finish, then choose Exit again. You can close this window to keep the app running in the tray.",
+                ToastKind.Neutral);
+        }
+        finally
+        {
+            _exitNoticeOpen = false;
+        }
+
+        return false;
+    }
 
     private void Navigate_Click(object? sender, RoutedEventArgs e)
     {
@@ -80,7 +117,7 @@ public partial class MainWindow : UrsaWindow
         catch (Exception ex)
         {
             System.Diagnostics.Trace.TraceError($"Failed to create workspace route '{route}': {ex}");
-            _ = new AvaloniaUiPlatformServices(() => this).ShowMessageAsync(
+            _ = _platformServices.ShowMessageAsync(
                 "This page could not be opened. The current workspace is still available.", ToastKind.Error);
             return;
         }
@@ -95,8 +132,14 @@ public partial class MainWindow : UrsaWindow
     {
         var title = GetRouteTitle(route);
         PageHost.Content = page;
+        var isOverview = route == "overview";
         BreadcrumbCurrentText.Text = title;
         PageTitleText.Text = title;
+        BackButton.IsVisible = !isOverview;
+        PageHeaderText.IsVisible = !isOverview;
+        PageHeaderGrid.MinHeight = isOverview ? 36 : 52;
+        PageHeaderGrid.Margin = isOverview ? new Avalonia.Thickness(0, 0, 0, 8) : new Avalonia.Thickness(0, 0, 0, 14);
+        ProcessingInfo.IsVisible = !isOverview;
         BackButton.IsEnabled = _navigation.CanGoBack;
 
         foreach (var button in NavigationList.GetVisualDescendants().OfType<Button>())
@@ -119,13 +162,13 @@ public partial class MainWindow : UrsaWindow
 
         page = pageKey switch
         {
-            "overview" => new WorkspaceNoticeView("Workspace shell", "The Overview dashboard is planned for Phase 2. Your existing tools are available from the sidebar."),
+            "overview" => new OverviewDashboardView(NavigateTo),
             "markdown" => new MarkdownConverterView(_viewModelFactory(() => this)),
             "quickpaste" => new QuickPasteView(new QuickPasteViewModel(
-                new ConversionService(), new AvaloniaUiPlatformServices(() => this), new QuickPasteStorageService())),
-            "imagepdf" => new ImageToPdfView(),
-            "compressor" => new PdfCompressorView(),
-            "pdfeditor" => new PdfEditorView { NavigationRequested = NavigateTo },
+                new ConversionService(), _platformServices, new QuickPasteStorageService())),
+            "imagepdf" => new ImageToPdfView(() => this),
+            "compressor" => new PdfCompressorView(() => this),
+            "pdfeditor" => new PdfEditorView(() => this) { NavigationRequested = NavigateTo },
             "settings" => new WorkspaceNoticeView("Settings", "Settings are not available in this version."),
             _ => new WorkspaceNoticeView("Unavailable", "This feature is not available in this version.")
         };
@@ -187,8 +230,7 @@ public partial class MainWindow : UrsaWindow
             Hide();
         }
 
-        var services = new AvaloniaUiPlatformServices(() => this);
-        var updateService = new AutoUpdaterService(services);
+        var updateService = new AutoUpdaterService(_platformServices);
         _ = System.Threading.Tasks.Task.Run(() => updateService.CheckForUpdatesBackgroundAsync());
     }
 

@@ -3,16 +3,22 @@ using Avalonia.Controls.Primitives;
 using MarkdownConverter.Desktop.Services;
 using MarkdownConverter.Services;
 using MarkdownConverter.ViewModels;
+using System;
 
 namespace MarkdownConverter.Desktop.UI;
 
 public partial class PdfCompressorView : UserControl
 {
-    public PdfCompressorView()
+    public PdfCompressorView() : this(MainWindowOwnerProvider.GetMainWindow)
     {
+    }
+
+    public PdfCompressorView(Func<Window?> getOwner)
+    {
+        ArgumentNullException.ThrowIfNull(getOwner);
         InitializeComponent();
 
-        var platformServices = new AvaloniaUiPlatformServices(() => TopLevel.GetTopLevel(this) as Window);
+        var platformServices = new AvaloniaUiPlatformServices(getOwner);
         var compressorService = new PdfCompressorService();
         var viewModel = new PdfCompressorViewModel(compressorService, platformServices);
 

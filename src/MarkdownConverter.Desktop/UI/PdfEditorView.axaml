@@ -14,25 +14,25 @@
     <!-- Header -->
     <Border Grid.Row="0" Classes="card" Padding="16">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-        <Border Width="56" Height="56" CornerRadius="12" Background="White" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
+        <Border Width="48" Height="48" CornerRadius="12" Background="White" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
           <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png" Stretch="Uniform" Margin="6" />
         </Border>
 
-        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center" Margin="16,0,16,0">
-          <TextBlock Text="PDF Editor" FontSize="20" FontWeight="SemiBold" />
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="12,0">
+          <TextBlock Text="PDF Editor" FontSize="18" FontWeight="SemiBold" />
           <TextBlock Text="Remove pages from a PDF document" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
         </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,16,0">
-          <Button Content="Compressor" Click="Compressor_Click" />
-          <Button Content="Combine Images to PDF" Click="CombineImages_Click" />
-          <Button Content="Open PDF" Classes="primary" Command="{Binding BrowsePdfCommand}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,8,0">
+          <Button Content="Compressor" Classes="compact" Click="Compressor_Click" />
+          <Button Content="Combine Images to PDF" Classes="compact" Click="CombineImages_Click" />
+          <Button Content="Open PDF" Classes="primary compact" Command="{Binding BrowsePdfCommand}" />
         </StackPanel>
       </Grid>
     </Border>
 
     <!-- Main Content -->
-    <Border Grid.Row="1" Classes="card" Margin="0,16,0,12" Padding="16">
+    <Border Grid.Row="1" Classes="card" Margin="0,12,0,10" Padding="12">
       <Grid RowDefinitions="Auto,*">
         <TextBlock Grid.Row="0" Text="{Binding FilePath}" IsVisible="{Binding HasFile}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
         <TextBlock Grid.Row="0" Text="Loading pages..." IsVisible="{Binding IsLoading}" HorizontalAlignment="Right" Margin="0,0,0,12" />
@@ -49,7 +49,7 @@
                 <Border BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="8" Margin="8" Padding="8" Background="{DynamicResource PanelAltBrush}" Width="200">
                   <StackPanel Spacing="8">
                     <TextBlock Text="{Binding PageNumber, StringFormat='Page {0}'}" HorizontalAlignment="Center" FontWeight="SemiBold" />
-                    <Image Source="{Binding UiThumbnail}" Height="250" Stretch="Uniform" DoubleTapped="Image_DoubleTapped" Cursor="Hand" ToolTip.Tip="Double click to enlarge" />
+                    <Image Source="{Binding UiThumbnail}" Height="200" Stretch="Uniform" DoubleTapped="Image_DoubleTapped" Cursor="Hand" ToolTip.Tip="Double click to enlarge" />
                     <CheckBox Content="Select this page" IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" />
                   </StackPanel>
                 </Border>
@@ -66,7 +66,7 @@
           <Border Classes="subtle" Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center">
             <svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/pdf-editor.svg" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <TextBlock Text="Open a PDF to start editing" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="Open a PDF to start editing" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
           <TextBlock Text="Pages will appear here. Select pages to remove, extract, duplicate, reorder, or replace them."
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      TextWrapping="Wrap"
@@ -82,7 +82,7 @@
     </Border>
 
     <!-- Footer -->
-    <Border Grid.Row="2" Classes="subtle" Padding="16">
+    <Border Grid.Row="2" Classes="subtle" Padding="12">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
           <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -127,7 +127,7 @@
       <Border Margin="40" Background="{DynamicResource PanelBrush}" CornerRadius="12" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
         <Grid RowDefinitions="Auto,*">
           <Grid Grid.Row="0" Margin="16">
-             <TextBlock Text="Page Preview" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+             <TextBlock Text="Page Preview" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
              <Button Content="Close" Classes="primary" HorizontalAlignment="Right" Click="OverlayClose_Click" Padding="12,6" />
           </Grid>
           

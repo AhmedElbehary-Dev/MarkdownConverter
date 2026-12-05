@@ -9,7 +9,7 @@ using MarkdownConverter.Platform;
 
 namespace MarkdownConverter.ViewModels
 {
-    public class ImageToPdfViewModel : ViewModelBase
+    public class ImageToPdfViewModel : ViewModelBase, IActiveOperationState
     {
         private readonly ImageToPdfService _imageToPdfService;
         private readonly IUiPlatformServices _platformServices;
@@ -57,6 +57,8 @@ namespace MarkdownConverter.ViewModels
                 }
             }
         }
+
+        public bool IsOperationActive => IsProcessing;
 
         public AsyncRelayCommand BrowseImagesCommand { get; }
         public RelayCommand RemoveSelectedCommand { get; }

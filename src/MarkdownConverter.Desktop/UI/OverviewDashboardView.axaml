@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+             xmlns:local="using:MarkdownConverter.Desktop.UI"
+             x:Class="MarkdownConverter.Desktop.UI.OverviewDashboardView">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="18,14">
+    <StackPanel Grid.Row="0" Spacing="4" Margin="6,0,6,12">
+      <TextBlock Text="Welcome to Markdown Converter" FontSize="24" FontWeight="Bold" />
+      <TextBlock Text="Your everyday tools, together in one productive workspace."
+                 Classes="secondary"
+                 FontSize="12" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" RowDefinitions="*,*">
+      <local:ToolCard x:Name="MarkdownCard" Grid.Row="0" Grid.Column="0" Margin="5"
+                      IconSource="avares://MarkdownConverter.Desktop/Assets/Icons/markdown.svg"
+                      IconSurface="#29253E"
+                      Title="Markdown Converter"
+                      Description="Export Markdown files to PDF, Word, or Excel." />
+      <local:ToolCard x:Name="QuickPasteCard" Grid.Row="0" Grid.Column="1" Margin="5"
+                      IconSource="avares://MarkdownConverter.Desktop/Assets/Icons/quickpaste.svg"
+                      IconSurface="#1F3038"
+                      Title="Quick Paste"
+                      Description="Write, save, export, and revisit notes." />
+      <local:ToolCard x:Name="ImageToPdfCard" Grid.Row="0" Grid.Column="2" Margin="5"
+                      IconSource="avares://MarkdownConverter.Desktop/Assets/Icons/image.svg"
+                      IconSurface="#20342E"
+                      Title="Image to PDF"
+                      Description="Arrange images and combine them into a PDF." />
+      <local:ToolCard x:Name="CompressorCard" Grid.Row="1" Grid.Column="0" Margin="5"
+                      IconSource="avares://MarkdownConverter.Desktop/Assets/Icons/compress.svg"
+                      IconSurface="#342D22"
+                      Title="PDF Compressor"
+                      Description="Reduce PDF file size with available options." />
+      <local:ToolCard Grid.Row="1" Grid.Column="1" Margin="5"
+                      IconSource="avares://MarkdownConverter.Desktop/Assets/Icons/search.svg"
+                      IconSurface="#31283A"
+                      Title="Metadata Viewer"
+                      Description="Image metadata inspection is not available yet."
+                      IsAvailable="False" />
+      <local:ToolCard Grid.Row="1" Grid.Column="2" Margin="5"
+                      IconSource="avares://MarkdownConverter.Desktop/Assets/Icons/shield-check.svg"
+                      IconSurface="#26332F"
+                      Title="Metadata Cleaner"
+                      Description="Image metadata cleaning is not available yet."
+                      IsAvailable="False" />
+    </Grid>
+
+    <Border Grid.Row="2" Classes="subtle" Margin="5,10,5,0" Padding="12,9">
+      <Grid ColumnDefinitions="24,*">
+        <svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/offline.svg"
+                 Width="18" Height="18" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="Files stay on this device during conversion."
+                     FontWeight="SemiBold" FontSize="12" />
+          <TextBlock Text="Tools that are ready are available above or in the sidebar."
+                     Classes="secondary" FontSize="11" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

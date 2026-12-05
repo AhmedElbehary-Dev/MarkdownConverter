@@ -17,3 +17,11 @@ Baseline behavior to retain when routes are moved. “Present” is based on cod
 | Central navigation/breadcrumb/state | Absent on clean baseline | Separate windows, no hosted tool-view navigation. Old branch has partial navigation state. | Implement only after shell design approval. |
 
 See baseline harness limits in `phase-0-report.md`; no capability should be advertised as fully tested based only on this matrix.
+
+## Phase 2 workspace status
+
+- Overview routes to four implemented tools through reusable cards. Metadata Viewer and Cleaner remain visibly unavailable and do not navigate.
+- PDF Editor remains a sidebar route as required.
+- Cached hosted views preserve state. Image-to-PDF, PDF Compressor, and PDF Editor use a stable primary-window owner for dialogs and file pickers.
+- Explicit tray exit is blocked while any hosted file operation is active. Closing the main window hides to tray and lets work continue.
+- The root page host has no outer scroll surface. Long image/PDF lists and editors retain page-owned bounded scrolling.

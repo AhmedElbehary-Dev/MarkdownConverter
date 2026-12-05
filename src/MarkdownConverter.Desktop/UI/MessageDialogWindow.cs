@@ -20,38 +20,41 @@ public sealed class MessageDialogWindow : Window
         TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
 
         var isError = kind == ToastKind.Error;
-        var accentColor = isError ? Color.Parse("#FF453A") : Color.Parse("#30D158");
+        var isSuccess = kind == ToastKind.Success;
+        var accentColor = isError
+            ? Color.Parse("#F08D98")
+            : isSuccess ? Color.Parse("#70D4AA") : Color.Parse("#A596FF");
         var accentBrush = new SolidColorBrush(accentColor);
-        var iconText = isError ? "✕" : "✓";
-        var titleText = isError ? "Error" : "Success";
+        var iconText = isError ? "!" : isSuccess ? "✓" : "i";
+        var titleText = isError ? "Error" : isSuccess ? "Success" : "Information";
 
         var okButton = new Button
         {
             Content = "OK",
             HorizontalAlignment = HorizontalAlignment.Right,
-            Background = accentBrush,
             Foreground = Brushes.White,
             FontWeight = FontWeight.Medium,
-            FontSize = 14,
-            Padding = new Thickness(32, 8),
+            FontSize = 12,
+            Padding = new Thickness(24, 5),
             CornerRadius = new CornerRadius(8),
             Cursor = new Cursor(StandardCursorType.Hand)
         };
+        okButton.Classes.Add("primary");
         okButton.Click += (_, _) => Close();
 
         var copyButton = new Button
         {
-            Content = "📋 Copy",
-            Background = new SolidColorBrush(Color.Parse("#3A3A3C")),
+            Content = "Copy",
             Foreground = Brushes.White,
             FontWeight = FontWeight.Medium,
-            FontSize = 14,
-            Padding = new Thickness(16, 8),
+            FontSize = 12,
+            Padding = new Thickness(12, 5),
             CornerRadius = new CornerRadius(8),
             Cursor = new Cursor(StandardCursorType.Hand),
             HorizontalAlignment = HorizontalAlignment.Left,
             IsVisible = isError
         };
+        copyButton.Classes.Add("secondary");
         copyButton.Click += async (_, _) => 
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
@@ -68,19 +71,19 @@ public sealed class MessageDialogWindow : Window
         {
             Text = message,
             TextWrapping = TextWrapping.Wrap,
-            Foreground = new SolidColorBrush(Color.Parse("#EBEBF5"), 0.6),
-            FontSize = 14,
-            LineHeight = 22
+            Foreground = new SolidColorBrush(Color.Parse("#A0A6B4")),
+            FontSize = 12,
+            LineHeight = 18
         };
 
         Content = new Border
         {
-            Background = new SolidColorBrush(Color.Parse("#1C1C1E")),
-            CornerRadius = new CornerRadius(16),
-            BorderBrush = new SolidColorBrush(Color.Parse("#3A3A3C")),
+            Background = new SolidColorBrush(Color.Parse("#191D26")),
+            CornerRadius = new CornerRadius(12),
+            BorderBrush = new SolidColorBrush(Color.Parse("#2D3340")),
             BorderThickness = new Thickness(1),
             Margin = new Thickness(16),
-            Padding = new Thickness(24, 24, 24, 20),
+            Padding = new Thickness(20),
             BoxShadow = BoxShadows.Parse("0 12 30 0 #40000000"),
             Child = new Grid
             {
@@ -105,7 +108,7 @@ public sealed class MessageDialogWindow : Window
                                 {
                                     Text = iconText,
                                     Foreground = accentBrush,
-                                    FontSize = 18,
+                        FontSize = 16,
                                     FontWeight = FontWeight.Bold,
                                     HorizontalAlignment = HorizontalAlignment.Center,
                                     VerticalAlignment = VerticalAlignment.Center
@@ -116,7 +119,7 @@ public sealed class MessageDialogWindow : Window
                                 Text = titleText,
                                 FontWeight = FontWeight.SemiBold,
                                 Foreground = Brushes.White,
-                                FontSize = 20,
+                                FontSize = 17,
                                 VerticalAlignment = VerticalAlignment.Center
                             }
                         }

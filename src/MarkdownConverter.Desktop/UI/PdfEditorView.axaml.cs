@@ -17,11 +17,16 @@ namespace MarkdownConverter.Desktop.UI
     {
         public Action<string>? NavigationRequested { get; set; }
 
-        public PdfEditorView()
+        public PdfEditorView() : this(MainWindowOwnerProvider.GetMainWindow)
         {
+        }
+
+        public PdfEditorView(Func<Window?> getOwner)
+        {
+            ArgumentNullException.ThrowIfNull(getOwner);
             InitializeComponent();
             
-            var platformServices = new AvaloniaUiPlatformServices(() => TopLevel.GetTopLevel(this) as Window);
+            var platformServices = new AvaloniaUiPlatformServices(getOwner);
             var pdfEditorService = new PdfEditorService();
             var viewModel = new PdfEditorViewModel(pdfEditorService, platformServices);
             

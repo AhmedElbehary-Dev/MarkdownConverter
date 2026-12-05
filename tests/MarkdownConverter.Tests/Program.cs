@@ -28,6 +28,8 @@ internal static class Program
         await RunAsync(nameof(BaselineScaffold_FoldersExist), BaselineScaffold_FoldersExist);
         await RunAsync(nameof(WorkspaceNavigationState_PreservesHistoryAndIgnoresRepeatedRoute), WorkspaceNavigationState_PreservesHistoryAndIgnoresRepeatedRoute);
         await RunAsync(nameof(WorkspaceNavigationState_TruncatesForwardHistoryAfterBranch), WorkspaceNavigationState_TruncatesForwardHistoryAfterBranch);
+        await RunAsync(nameof(ActiveOperationGuard_BlocksExitWhileWorkIsActive), ActiveOperationGuard_BlocksExitWhileWorkIsActive);
+        await RunAsync(nameof(ActiveOperationGuard_AllowsExitWhenIdle), ActiveOperationGuard_AllowsExitWhenIdle);
 
         Console.WriteLine();
         if (Failures.Any())
@@ -276,11 +278,35 @@ internal static class Program
         return Task.CompletedTask;
     }
 
+    private static Task ActiveOperationGuard_BlocksExitWhileWorkIsActive()
+    {
+        IActiveOperationState[] operations =
+        [
+            new FakeOperationState(false),
+            new FakeOperationState(true),
+            new FakeOperationState(false)
+        ];
+
+        Assert(!ActiveOperationGuard.CanExit(operations), "Exit should be blocked while any hosted operation is active.");
+        return Task.CompletedTask;
+    }
+
+    private static Task ActiveOperationGuard_AllowsExitWhenIdle()
+    {
+        IActiveOperationState[] operations =
+        [new FakeOperationState(false), new FakeOperationState(false)];
+
+        Assert(ActiveOperationGuard.CanExit(operations), "Exit should be allowed when every hosted operation is idle.");
+        return Task.CompletedTask;
+    }
+
     private static MainViewModel CreateViewModel(out FakeUiPlatformServices ui)
     {
         ui = new FakeUiPlatformServices();
         return new MainViewModel(new ConversionService(), ui);
     }
+
+    private sealed record FakeOperationState(bool IsOperationActive) : IActiveOperationState;
 
     private static async Task WaitForAsync(Func<bool> condition, TimeSpan timeout)
     {

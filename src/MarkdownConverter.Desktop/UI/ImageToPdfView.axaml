@@ -10,16 +10,16 @@
   
 
 
-  <Grid RowDefinitions="Auto,*,Auto" Margin="18">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="14">
     <!-- Header -->
-    <Border Grid.Row="0" Classes="card" Padding="16">
+    <Border Grid.Row="0" Classes="card" Padding="12">
       <Grid ColumnDefinitions="Auto,*,Auto">
-        <Border Width="56" Height="56" CornerRadius="12" Background="White" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
+        <Border Width="48" Height="48" CornerRadius="12" Background="White" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
           <Image Source="avares://MarkdownConverter.Desktop/Assets/md_converter.png" Stretch="Uniform" Margin="6" />
         </Border>
 
-        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center" Margin="16,0,16,0">
-          <TextBlock Text="Combine Images to PDF" FontSize="20" FontWeight="SemiBold" />
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="12,0">
+          <TextBlock Text="Combine Images to PDF" FontSize="18" FontWeight="SemiBold" />
           <TextBlock Text="Combine multiple images into a single PDF document" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
         </StackPanel>
 
@@ -28,7 +28,7 @@
     </Border>
 
     <!-- Main Content -->
-    <Border Grid.Row="1" Classes="card" Margin="0,16,0,12" Padding="16">
+    <Border Grid.Row="1" Classes="card" Margin="0,12,0,10" Padding="12">
       <Grid RowDefinitions="Auto,Auto,*">
         <TextBlock Grid.Row="0" Text="{Binding Images.Count, StringFormat='{}Total Images: {0}'}" IsVisible="{Binding HasImages}" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
         <TextBlock Grid.Row="0" Text="No images selected." IsVisible="{Binding IsEmpty}" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -78,20 +78,38 @@
                         DragDrop.DragOver="ImageCard_DragOver"
                         DragDrop.Drop="ImageCard_Drop">
                   <StackPanel Spacing="8">
-                    <TextBlock Text="{Binding FileName}" HorizontalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                    <Image Source="{Binding UiThumbnail}"
-                           Height="200"
-                           Stretch="Uniform"
-                           RenderTransformOrigin="50%,50%">
-                      <Image.RenderTransform>
-                        <media:RotateTransform Angle="{Binding RotationDegrees}" />
-                      </Image.RenderTransform>
-                    </Image>
-                    <TextBlock Text="{Binding RotationDegrees, StringFormat='{}Rotation: {0:0}°'}"
+                    <TextBlock Text="{Binding FileName}"
+                               Height="34"
+                               VerticalAlignment="Center"
                                HorizontalAlignment="Center"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               FontSize="12" />
-                    <CheckBox Content="Select" IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" />
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               MaxLines="2"
+                               TextTrimming="CharacterEllipsis" />
+                    <Border Width="184" Height="160"
+                            Background="{DynamicResource PanelInsetBrush}"
+                            CornerRadius="6"
+                            HorizontalAlignment="Center">
+                      <Image Source="{Binding UiThumbnail}"
+                             Width="152" Height="152"
+                             Stretch="Uniform"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             RenderTransformOrigin="50%,50%">
+                        <Image.RenderTransform>
+                          <media:RotateTransform Angle="{Binding RotationDegrees}" />
+                        </Image.RenderTransform>
+                      </Image>
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding RotationDegrees, StringFormat='{}Rotation: {0:0}°'}"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource TextSecondaryBrush}"
+                                 FontSize="12" />
+                      <CheckBox Grid.Column="1" Content="Select"
+                                IsChecked="{Binding IsSelected}"
+                                VerticalAlignment="Center" />
+                    </Grid>
                   </StackPanel>
                 </Border>
               </DataTemplate>
@@ -107,7 +125,7 @@
           <Border Classes="subtle" Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center">
             <svg:Svg Path="avares://MarkdownConverter.Desktop/Assets/Icons/image.svg" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
-          <TextBlock Text="Add images to create a PDF" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="Add images to create a PDF" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
           <TextBlock Text="Select one or more images, then arrange and rotate them before combining."
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      TextWrapping="Wrap"
@@ -123,7 +141,7 @@
     </Border>
 
     <!-- Footer -->
-    <Border Grid.Row="2" Classes="subtle" Padding="16">
+    <Border Grid.Row="2" Classes="subtle" Padding="12">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Grid.Column="0" Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
         
