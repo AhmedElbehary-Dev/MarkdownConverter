@@ -1,5 +1,9 @@
 # Branding Reference Inventory
 
+## Phase 2.2 preparation
+
+Approved masters and platform derivatives are stored under `src/MarkdownConverter.Desktop/Assets/Branding/`. The source images are preserved byte-for-byte. Generated marks, lockup derivatives, Windows ICO, Linux hicolor icons, and tray PNGs are documented in `asset-inventory.md` and checksummed in `asset-manifest.json`. The project resource list excludes both approved high-resolution sources and generated files until the Phase 2.3 references are migrated. Existing visible UI, tray, installer, and executable icon references remain unchanged.
+
 Audit base: `314284e07766d70bc9df7a99bc1dc4c2c5f32c79`. Values below were checked in source at that commit. Generated `bin/`, `obj/`, `build-msix/` outputs are derived and excluded.
 
 | File/location | Existing reference | Proposed value/action | Class | Reason / impact / verification |

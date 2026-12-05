@@ -1,0 +1,282 @@
+{
+  "generator": {
+    "script": "scripts/generate-brand-assets.py",
+    "python": "3.14.4",
+    "pillow": "12.2.0"
+  },
+  "sources": {
+    "brand_mark.png": {
+      "sha256": "b110dd59e0d47de70fb16a82ff764412695ffe7acd6b00444e1131c03ce8fe43",
+      "dimensions": [
+        1191,
+        1191
+      ],
+      "mode": "RGBA"
+    },
+    "logo_white.png": {
+      "sha256": "f490f9ed492f07c7ecba77e18ee2217142a375bb996812d8d50ce2ee25fc0e51",
+      "dimensions": [
+        3646,
+        1150
+      ],
+      "mode": "RGBA"
+    },
+    "logo_with_tagline.png": {
+      "sha256": "ef8531bf021e5e3b4128b2150296a0b6671e5a654403c9b8d06da9bae00bd8b9",
+      "dimensions": [
+        3646,
+        1150
+      ],
+      "mode": "RGBA"
+    },
+    "logo_with_slogan.png": {
+      "sha256": "62d487b3de8eff2a723f5c9da9606a2a92e88dc9e11936be1c48cddb25074c4b",
+      "dimensions": [
+        3646,
+        1463
+      ],
+      "mode": "RGBA"
+    },
+    "embedded_mark_verification": {
+      "master_bounds": [
+        64,
+        84,
+        1127,
+        1106
+      ],
+      "lockup_bounds": [
+        64,
+        64,
+        1127,
+        1086
+      ],
+      "artwork_dimensions": [
+        1063,
+        1022
+      ],
+      "rgba_pixel_sha256": "254eef5e2bf35e8b9270c800a0ad7a8ab305711a7c74a48fe79ddeb6922abe7b",
+      "lockups": [
+        "logo_white.png",
+        "logo_with_tagline.png",
+        "logo_with_slogan.png"
+      ],
+      "result": "pixel-identical"
+    }
+  },
+  "source_archive_sha256": "24401852fbac2f8211225dbc2ac875cbc20f9eef350fb6008ffbc4cc8910ae93",
+  "generated": {
+    "app/brand_mark-16.png": {
+      "sha256": "6faba7ecee5043601da8dca362982de516492006d4019a38274ad50d1237437e",
+      "dimensions": [
+        16,
+        16
+      ],
+      "format": "PNG"
+    },
+    "linux/hicolor/16x16/apps/markdownconverter.png": {
+      "sha256": "6faba7ecee5043601da8dca362982de516492006d4019a38274ad50d1237437e",
+      "dimensions": [
+        16,
+        16
+      ],
+      "format": "PNG"
+    },
+    "tray/brand_mark-16.png": {
+      "sha256": "6faba7ecee5043601da8dca362982de516492006d4019a38274ad50d1237437e",
+      "dimensions": [
+        16,
+        16
+      ],
+      "format": "PNG"
+    },
+    "app/brand_mark-24.png": {
+      "sha256": "8f68c5ec1d3d0ac5f1168b0fdaed79341741968b1787ec5d4731820f3795a053",
+      "dimensions": [
+        24,
+        24
+      ],
+      "format": "PNG"
+    },
+    "linux/hicolor/24x24/apps/markdownconverter.png": {
+      "sha256": "8f68c5ec1d3d0ac5f1168b0fdaed79341741968b1787ec5d4731820f3795a053",
+      "dimensions": [
+        24,
+        24
+      ],
+      "format": "PNG"
+    },
+    "tray/brand_mark-24.png": {
+      "sha256": "8f68c5ec1d3d0ac5f1168b0fdaed79341741968b1787ec5d4731820f3795a053",
+      "dimensions": [
+        24,
+        24
+      ],
+      "format": "PNG"
+    },
+    "app/brand_mark-32.png": {
+      "sha256": "b7f1bbaac674c221acba042a3b6b72486c44f1032e8e29b478377776dd0ed8ad",
+      "dimensions": [
+        32,
+        32
+      ],
+      "format": "PNG"
+    },
+    "linux/hicolor/32x32/apps/markdownconverter.png": {
+      "sha256": "b7f1bbaac674c221acba042a3b6b72486c44f1032e8e29b478377776dd0ed8ad",
+      "dimensions": [
+        32,
+        32
+      ],
+      "format": "PNG"
+    },
+    "tray/brand_mark-32.png": {
+      "sha256": "b7f1bbaac674c221acba042a3b6b72486c44f1032e8e29b478377776dd0ed8ad",
+      "dimensions": [
+        32,
+        32
+      ],
+      "format": "PNG"
+    },
+    "app/brand_mark-48.png": {
+      "sha256": "0c4c8cb6fb18fd6d327f40300ecc15cd900c158280f1bbac6974298bfb4eb33c",
+      "dimensions": [
+        48,
+        48
+      ],
+      "format": "PNG"
+    },
+    "linux/hicolor/48x48/apps/markdownconverter.png": {
+      "sha256": "0c4c8cb6fb18fd6d327f40300ecc15cd900c158280f1bbac6974298bfb4eb33c",
+      "dimensions": [
+        48,
+        48
+      ],
+      "format": "PNG"
+    },
+    "app/brand_mark-64.png": {
+      "sha256": "286ac51e5c3daba6abe1f8d0c48d2c2f9ca72d9e91b21bb296f8d367a85780ff",
+      "dimensions": [
+        64,
+        64
+      ],
+      "format": "PNG"
+    },
+    "linux/hicolor/64x64/apps/markdownconverter.png": {
+      "sha256": "286ac51e5c3daba6abe1f8d0c48d2c2f9ca72d9e91b21bb296f8d367a85780ff",
+      "dimensions": [
+        64,
+        64
+      ],
+      "format": "PNG"
+    },
+    "app/brand_mark-128.png": {
+      "sha256": "f7d1fb65ddb25926ff0e48602799c4401bc2d8389eae014aa047fb5cfda544ce",
+      "dimensions": [
+        128,
+        128
+      ],
+      "format": "PNG"
+    },
+    "linux/hicolor/128x128/apps/markdownconverter.png": {
+      "sha256": "f7d1fb65ddb25926ff0e48602799c4401bc2d8389eae014aa047fb5cfda544ce",
+      "dimensions": [
+        128,
+        128
+      ],
+      "format": "PNG"
+    },
+    "app/brand_mark-256.png": {
+      "sha256": "d85967caef7f554a22d213ef8c6d1603b02956bbc4dfa567eaa6f66b3cbfb17f",
+      "dimensions": [
+        256,
+        256
+      ],
+      "format": "PNG"
+    },
+    "linux/hicolor/256x256/apps/markdownconverter.png": {
+      "sha256": "d85967caef7f554a22d213ef8c6d1603b02956bbc4dfa567eaa6f66b3cbfb17f",
+      "dimensions": [
+        256,
+        256
+      ],
+      "format": "PNG"
+    },
+    "app/brand_mark-512.png": {
+      "sha256": "f2f19b74992563b7e9cbbc395df5f65c8f47bf7e0735120b1a1d41d78195bb9a",
+      "dimensions": [
+        512,
+        512
+      ],
+      "format": "PNG"
+    },
+    "windows/app.ico": {
+      "sha256": "c62548dd1e3200524a7395885084890c4c4f96187271760db1cb082e5759c27b",
+      "dimensions": null,
+      "format": "ICO"
+    },
+    "windows/msix/StoreLogo.png": {
+      "sha256": "69636cf0a7b7ee5714cae3114d3323113c7aff76fbf7d77eb42577c48448adc0",
+      "dimensions": [
+        50,
+        50
+      ],
+      "format": "PNG"
+    },
+    "windows/msix/Square44x44Logo.png": {
+      "sha256": "552c6f67ca6ed3f685ea7a395c19d0c385ae37f05b53ac9f7e6dda4cd5674504",
+      "dimensions": [
+        44,
+        44
+      ],
+      "format": "PNG"
+    },
+    "windows/msix/Square150x150Logo.png": {
+      "sha256": "e28f389382efb21a94b5bf6c66ee9e9243178ff6596c77ba275c8d16d07e3d60",
+      "dimensions": [
+        150,
+        150
+      ],
+      "format": "PNG"
+    },
+    "windows/msix/Wide310x150Logo.png": {
+      "sha256": "894d47e2e8ba5d699a74d3bfbd03b05f8e0b2220d00d763147e6087b775db55d",
+      "dimensions": [
+        310,
+        150
+      ],
+      "format": "PNG"
+    },
+    "app/logo_white-1024w.png": {
+      "sha256": "e0b03c81aab3412521625aa7c29e9cb97a5f9bd689bc5f52cdac8fa7a78bd034",
+      "dimensions": [
+        1024,
+        323
+      ],
+      "format": "PNG"
+    },
+    "app/logo_with_tagline-1024w.png": {
+      "sha256": "906eadfc073afe410ac2818bb3dcd5474af54a1b10aee36a94bf52236d471fe1",
+      "dimensions": [
+        1024,
+        323
+      ],
+      "format": "PNG"
+    },
+    "app/logo_with_slogan-1024w.png": {
+      "sha256": "ea6613c53060dc65ad0a7525bce04630cb65590161356f7a33a1bbac85e420a5",
+      "dimensions": [
+        1024,
+        411
+      ],
+      "format": "PNG"
+    }
+  },
+  "visual_qa_contact_sheet": {
+    "path": "docs\\rebranding\\visual-qa\\phase-2.2\\contact-sheet.png",
+    "sha256": "ab7bd904b465a89dc00b74bdb4d948f57b1d4d17c5143bb18e97256acc4b8b2a",
+    "dimensions": [
+      1680,
+      2100
+    ]
+  }
+}

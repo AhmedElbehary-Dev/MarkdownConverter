@@ -1,1 +1,46 @@
-# Approved Asset Inventory\n\nSource archive: `C:\Users\Elbehary\Downloads\Nuvokitra_Approved_Brand_Assets.zip`\nExpected and observed SHA-256: `24401852fbac2f8211225dbc2ac875cbc20f9eef350fb6008ffbc4cc8910ae93`\nZIP integrity: passed; four root entries, no extra files.\n\n| File | Dimensions | Format/alpha | Purpose |\n|---|---:|---|---|\n| `brand_mark.png` | 1191×1191 | RGBA, fully transparent pixels present | Sole source for derived app/platform icons. |\n| `logo_white.png` | 3646×1150 | RGBA, fully transparent pixels present | White logotype. |\n| `logo_with_tagline.png` | 3646×1150 | RGBA, fully transparent pixels present | Supplied tagline lockup. |\n| `logo_with_slogan.png` | 3646×1463 | RGBA, fully transparent pixels present | Supplied approved slogan lockup. |\n\nPixel comparison of the logo lockup mark against `brand_mark.png` is exact: after aligning the original-sized mark at y = -20 px, the RGBA pixel diff is empty; the alpha bounding boxes also match. All files were inspected for expected transparency. No approved asset has been modified or copied into production resources. The archive checksum is recorded above as provenance.\n\nFuture structure: `src/MarkdownConverter.Desktop/Assets/Branding/source/` for immutable approved files and `Assets/Branding/generated/` for reproducible derivatives. Generate ICO and PNG at 16, 24, 32, 48, 64, 128, 256 and 512 px from the mark; record generator/version and hashes. No SVG recreation is proposed.\n
+# Approved Nuvokitra Asset Inventory
+
+## Provenance and source verification
+
+Archive: `C:\Users\Elbehary\Downloads\Nuvokitra_Approved_Brand_Assets.zip`  
+Archive SHA-256: `24401852fbac2f8211225dbc2ac875cbc20f9eef350fb6008ffbc4cc8910ae93`  
+ZIP integrity: passed; exactly four root PNG entries.  
+Source import: `src/MarkdownConverter.Desktop/Assets/Branding/source/`; each imported file is byte-for-byte identical to the archive entry.
+
+| Source | Dimensions | Mode | SHA-256 |
+|---|---:|---|---|
+| `brand_mark.png` | 1191×1191 | RGBA | `b110dd59e0d47de70fb16a82ff764412695ffe7acd6b00444e1131c03ce8fe43` |
+| `logo_white.png` | 3646×1150 | RGBA | `f490f9ed492f07c7ecba77e18ee2217142a375bb996812d8d50ce2ee25fc0e51` |
+| `logo_with_tagline.png` | 3646×1150 | RGBA | `ef8531bf021e5e3b4128b2150296a0b6671e5a654403c9b8d06da9bae00bd8b9` |
+| `logo_with_slogan.png` | 3646×1463 | RGBA | `62d487b3de8eff2a723f5c9da9606a2a92e88dc9e11936be1c48cddb25074c4b` |
+
+All four sources contain fully transparent pixels. No source image was resampled or modified during import.
+
+### Embedded mark pixel verification
+
+The standalone mark canvas includes transparent padding. Compare only the artwork regions, retaining the original RGBA pixel bytes:
+
+- Master alpha bounds: `(64, 84, 1127, 1106)`.
+- Each lockup artwork bounds: `(64, 64, 1127, 1086)`.
+- Comparison dimensions: `1063×1022` pixels.
+- Master artwork RGBA byte SHA-256: `254eef5e2bf35e8b9270c800a0ad7a8ab305711a7c74a48fe79ddeb6922abe7b`.
+- Exact byte equality passed for `logo_white.png`, `logo_with_tagline.png`, and `logo_with_slogan.png`.
+
+The exact comparison is automated by `scripts/generate-brand-assets.py`; no resize, normalization, or source rewrite is used for verification.
+
+## Generated inventory
+
+`src/MarkdownConverter.Desktop/Assets/Branding/generated/` contains 26 deterministic outputs:
+
+- `app/brand_mark-16.png`, `-24.png`, `-32.png`, `-48.png`, `-64.png`, `-128.png`, `-256.png`, `-512.png`.
+- `app/logo_white-1024w.png`, `logo_with_tagline-1024w.png`, `logo_with_slogan-1024w.png`.
+- `windows/app.ico`, with 16, 24, 32, 48, 64, 128, and 256 pixel frames.
+- `windows/msix/StoreLogo.png` (50×50), `Square44x44Logo.png` (44×44), `Square150x150Logo.png` (150×150), and `Wide310x150Logo.png` (310×150). Each uses the mark on a transparent canvas; the wide asset centers the undistorted square mark.
+- `linux/hicolor/<size>x<size>/apps/markdownconverter.png` for 16, 24, 32, 48, 64, 128, and 256 pixels.
+- `tray/brand_mark-16.png`, `-24.png`, and `-32.png`.
+
+Generated dimensions and SHA-256 values are recorded in `asset-manifest.json`. Linux hicolor and tray variants intentionally repeat the same PNG bytes at the platform-required resource paths; there is no separate artwork or color treatment.
+
+## Runtime inclusion
+
+The four high-resolution sources and all generated files are excluded from `AvaloniaResource` by the desktop project’s explicit resource list. Existing legacy image and ICO references remain available for the Phase 2.3 migration. The prepared approved derivatives are staged for packaging/reference migration in that phase; no current executable, tray, window, or installer branding was changed here.

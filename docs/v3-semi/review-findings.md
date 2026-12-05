@@ -1,25 +1,27 @@
 # Phase 2 Review Findings
 
-Date: 2026-12-05. Reviewed baseline: `314284e07766d70bc9df7a99bc1dc4c2c5f32c79`.
+Date: 2026-12-05. Reviewed baseline: `29629420e99bacde87c3e56fd8b861ebc8298543`.
 
-The original review finding text for SEMI-01 through SEMI-07 and BRAND-01 through BRAND-03 is absent from both inspected worktrees, their tracked docs and commit messages. The dispositions recorded here are implementation-side reconciliation, not a claim that the independent reviewer authored or accepted those exact statuses. Obtain the source findings for exact wording before treating this as a formal independent review sign-off.
+This file preserves the independent review IDs and records the owner-confirmed mappings and Phase 2.2 dispositions. Earlier Phase 2.1 documents mapped several IDs incorrectly; BRAND-04 covers correction of those mappings. Historical implementation and verification limits remain recorded in `phase-2.1-report.md` and `phase-2-report.md`.
 
 ## SEMI findings
 
-- **SEMI-01 — corrected, native check pending.** If tray Exit finds active work, the guard restores/activates the hidden main window before its modal warning; idle exit does not briefly show the window. Guard tests pass; native warning visibility/restore/exit remains unverified because Computer Use was stopped by Escape.
-- **SEMI-02 — implemented.** Reusable `ToolCard` follows Semi/Ursa styles; visual DPI review remains.
-- **SEMI-03 — implemented.** Four available tools navigate; metadata tools remain disabled with Coming Soon state.
-- **SEMI-04 — implemented in source.** Card automation name binds to its title; screen-reader/keyboard native check remains.
-- **SEMI-05 — implemented.** Disabled tools have explanatory copy/badge and no route handler.
-- **SEMI-06 — implemented in source.** Overview dashboard layout/local-processing message is present; native DPI/visual check remains.
-- **SEMI-07 — guard implemented.** Cached hosted operation states block explicit tray shutdown; harness verifies active and idle guard logic; full app lifecycle native test remains.
+- **SEMI-01 — Fixed window dimensions: resolved.** Window dimensions remain fixed in code.
+- **SEMI-02 — Thumbnail disposal: deferred.** Address in the relevant tool phases.
+- **SEMI-03 — Stable window ownership: resolved in code.**
+- **SEMI-04 — Workspace scrolling: resolved in code.**
+- **SEMI-05 — Active-operation shutdown: partially resolved; runtime verification pending.** Code guard is present; verify app behavior while operations run.
+- **SEMI-06 — Hidden tray warning: corrected in code; native verification pending.** The owner window is restored/activated before the active-operation warning; verify tray behavior natively.
+- **SEMI-07 — Missing Phase 2 documentation: resolved.** Phase reports and review documentation are present.
 
 ## BRAND findings
 
-- **BRAND-01 — audit complete, integration deferred.** Inventory classifies public strings vs technical identity; no production branding modified.
-- **BRAND-02 — asset package verified, integration deferred.** Checksum, ZIP integrity, PNG dimensions/alpha and embedded mark visual consistency documented; source files unchanged.
-- **BRAND-03 — compatibility plan recorded.** Preserve application/project/assembly/namespace, storage, package IDs, upgrade IDs, update feed and release names. Upgrade-path runtime verification remains outstanding.
+- **BRAND-01 — Missing remote audit documents: resolved.**
+- **BRAND-02 — Missing branding inventory: resolved.**
+- **BRAND-03 — Pixel-level asset consistency: verified.** Source artwork regions compare byte-for-byte at the documented bounds and pixel hash.
+- **BRAND-04 — Incorrect review finding mappings: corrected during Phase 2.2.** This file and every affected report now use the owner-confirmed mapping.
+- **BRAND-05 — Malformed asset inventory Markdown: corrected during Phase 2.2.** Literal escaped newline separators were replaced with Markdown line breaks; Windows paths and content are preserved.
 
 ## Gate
 
-Builds and regression harness pass as listed in `phase-2-report.md`. Packaging, updater, native tray, accessibility, cross-platform and DPI checks remain. Independent review must inspect the evidence and decide whether each finding is closed; do not proceed to Phase 3 or Phase 2.2 solely on this self-reconciliation.
+Phase 2.2 prepares approved assets and their evidence only. Native tray and active-operation lifecycle checks remain outstanding unless separately performed on the target OS. Do not begin Phase 2.3 before independent review of the Phase 2.2 report.

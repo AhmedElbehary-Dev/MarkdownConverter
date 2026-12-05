@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.2.1" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
     <PackageReference Include="Avalonia.Desktop" Version="11.2.1" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.1" />
     <PackageReference Include="Semi.Avalonia" Version="11.2.1" />
@@ -30,7 +31,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**\*" />
+    <!-- Keep approved source masters out of the executable. Phase 2.3 will wire generated resources. -->
+    <AvaloniaResource Include="Assets\Icons\**\*" />
+    <AvaloniaResource Include="Assets\md_converter.png" />
+    <!-- Assets\md_converter.ico is added by Avalonia from ApplicationIcon above. -->
     <None Include="runtimes\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

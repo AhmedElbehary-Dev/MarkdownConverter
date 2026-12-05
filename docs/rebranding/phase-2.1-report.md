@@ -10,20 +10,22 @@ The original audit worktree `codex/nuvokitra-audit` is at `c19f034` and contains
 
 Phase 2 adds the Overview dashboard with four enabled tool cards and two explicitly unavailable metadata cards; reusable `ToolCard`; stable primary-window ownership for dialogs/file pickers; and active-operation state across Markdown conversion, Quick Paste, Image to PDF, PDF compression and PDF editing. Cached hosted views preserve state. Existing navigation, conversion engines, Quick Paste path/schema and technical identities remain.
 
-The requested review IDs SEMI-01 through SEMI-07 and BRAND-01 through BRAND-03 were not present in either worktree's tracked documents or commit messages, so their original review wording cannot be reconstructed. Disposition below is based on the named implementation and this reconciliation; it is not represented as the independent reviewer's original finding text.
+At the time of this report, the independent review IDs and their original wording were not present in the tracked documents or commit messages. The owner later supplied the canonical finding headings and dispositions in the Phase 2.2 authorization. The earlier mapping below was incorrect and is superseded by the corrected mapping recorded in `../v3-semi/review-findings.md` and `phase-2.2-report.md`.
 
 | ID | Disposition |
 |---|---|
-| SEMI-01 | Addressed in code, native result pending: when tray Exit finds active work, restore/activate the main window before its modal warning; idle exit does not briefly show the window. Native validation was interrupted by user Escape. |
-| SEMI-02 | Addressed in Phase 2: shared Overview `ToolCard` component uses existing Semi/Ursa theme tokens and colored tool SVGs. |
-| SEMI-03 | Addressed: four available cards navigate to their tools; Metadata Viewer and Cleaner are disabled and labeled “Coming Soon.” |
-| SEMI-04 | Addressed: card `AutomationProperties.Name` is bound to title; keyboard/native accessibility validation remains. |
-| SEMI-05 | Addressed: unavailable tools do not navigate, and their availability is shown in description/badge. |
-| SEMI-06 | Addressed: Overview uses a three-column/two-row dashboard and local-processing statement; native DPI/visual review remains. |
-| SEMI-07 | Addressed: explicit Exit checks operation state across cached hosted view models; harness covers active/idle guard. Tray restore and active-operation warning still require native validation. |
-| BRAND-01 | Addressed by audit: public display identity is classified separately from technical identifiers; production UI unchanged. |
-| BRAND-02 | Addressed by audit: approved archive/hash, dimensions, alpha and mark consistency documented; no assets modified or integrated. |
-| BRAND-03 | Addressed by compatibility plan: preserve project/assembly/namespace/executable, app data/schema, package IDs, upgrade IDs, feed and release artifact contracts. Integration verification remains pending. |
+| SEMI-01 — Fixed window dimensions | Resolved. |
+| SEMI-02 — Thumbnail disposal | Deferred to relevant tool phases. |
+| SEMI-03 — Stable window ownership | Resolved in code. |
+| SEMI-04 — Workspace scrolling | Resolved in code. |
+| SEMI-05 — Active-operation shutdown | Partially resolved; runtime verification pending. |
+| SEMI-06 — Hidden tray warning | Corrected in code; native verification pending. |
+| SEMI-07 — Missing Phase 2 documentation | Resolved. |
+| BRAND-01 — Missing remote audit documents | Resolved. |
+| BRAND-02 — Missing branding inventory | Resolved. |
+| BRAND-03 — Pixel-level asset consistency | Verified. |
+| BRAND-04 — Incorrect review finding mappings | Corrected during Phase 2.2. |
+| BRAND-05 — Malformed asset inventory Markdown | Corrected during Phase 2.2. |
 
 ## Tray exit warning investigation
 
@@ -31,7 +33,7 @@ The requested review IDs SEMI-01 through SEMI-07 and BRAND-01 through BRAND-03 w
 
 ## Approved asset verification
 
-Archive SHA-256 matches expected `24401852fbac2f8211225dbc2ac875cbc20f9eef350fb6008ffbc4cc8910ae93`; ZIP CRC/integrity passed; exact four PNG entries and dimensions are recorded in `asset-inventory.md`; all four are RGBA with fully transparent pixels. Pixel comparison confirmed the embedded mark matches `brand_mark.png` exactly after aligning at a 20 px upward offset. No asset was modified or integrated.
+Archive SHA-256 matches expected `24401852fbac2f8211225dbc2ac875cbc20f9eef350fb6008ffbc4cc8910ae93`; ZIP CRC/integrity passed; exact four PNG entries and dimensions are recorded in `asset-inventory.md`; all four are RGBA with fully transparent pixels. The Phase 2.2 source verification compares raw RGBA bytes at master bounds `(64,84,1127,1106)` and lockup bounds `(64,64,1127,1086)`, with pixel SHA-256 `254eef5e2bf35e8b9270c800a0ad7a8ab305711a7c74a48fe79ddeb6922abe7b`. No asset was modified during Phase 2.1.
 
 ## Build and regression evidence
 

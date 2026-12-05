@@ -13,7 +13,7 @@ Date: 2026-12-05. Branch: `feature/v3-semi-workspace`. Commit: `314284e07766d70b
 
 ## Review dispositions
 
-The requested SEMI-01–07 and BRAND-01–03 identifiers were not found in source control or the available review documents. Their verbatim findings are therefore unavailable. Proposed technical dispositions are documented in `../rebranding/phase-2.1-report.md`; they must not be mistaken for the independent reviewer's original text. Summary: dashboard/card/navigation and active-operation guard changes are implemented; native accessibility, DPI, tray and packaging checks remain outstanding. Branding findings are audit-only; no production brand integration occurred.
+The canonical review headings and dispositions were supplied by the owner for Phase 2.2 and are recorded in `review-findings.md`. This Phase 2 report predates the mapping correction: dashboard/card/navigation and active-operation guard changes are implemented; native accessibility, DPI, tray and packaging checks remain outstanding. Phase 2.1 was audit-only; approved production brand resources were prepared separately in Phase 2.2. No public identity migration occurred.
 
 ## Verification
 
