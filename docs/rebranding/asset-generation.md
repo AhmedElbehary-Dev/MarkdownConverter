@@ -26,7 +26,7 @@ If `py -3.14` selects a different patch release, install/use Python 3.14.4 expli
 
 ## Outputs
 
-The generator produces square mark PNGs at 16, 24, 32, 48, 64, 128, 256, and 512 pixels; a Windows ICO with 16 through 256 pixel frames; MSIX dimension-specific transparent mark assets; 1024-pixel-wide logo lockups; Linux hicolor app icons; and 16/24/32 pixel tray PNGs. All outputs preserve source proportions and transparency. The master mark canvas is resampled as supplied, retaining its transparent padding.
+The generator produces square mark PNGs at 16, 24, 32, 48, 64, 128, 256, and 512 pixels; a Windows ICO with 16 through 256 pixel frames; a white-backed tray ICO with the same frames; MSIX dimension-specific transparent mark assets; 1024-pixel-wide logo lockups; Linux hicolor app icons; and 16/24/32 pixel tray PNGs. App/platform mark outputs preserve source proportions and transparency. The master mark canvas is resampled as supplied, retaining its transparent padding.
 
 `docs/rebranding/asset-manifest.json` records source and generated dimensions, modes, and SHA-256 values, plus the exact embedded-mark comparison bounds/hash and contact-sheet checksum. A second invocation with the pinned toolchain overwrites only generated outputs and must produce the same file hashes.
 

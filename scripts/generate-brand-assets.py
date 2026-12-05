@@ -173,6 +173,14 @@ def main() -> None:
     icon_images[256].save(ico_path, format="ICO", sizes=[(s, s) for s in ICO_SIZES])
     record(ico_path)
 
+    tray_icon = Image.new("RGBA", (256, 256), "white")
+    tray_mark = resize_rgba(mark, (192, 192))
+    tray_icon.alpha_composite(tray_mark, (32, 32))
+    tray_ico = tray / "app.ico"
+    tray_ico.parent.mkdir(parents=True, exist_ok=True)
+    tray_icon.save(tray_ico, format="ICO", sizes=[(s, s) for s in ICO_SIZES])
+    record(tray_ico)
+
     msix = windows / "msix"
     for filename, size in (("StoreLogo.png", 50), ("Square44x44Logo.png", 44), ("Square150x150Logo.png", 150)):
         path = msix / filename

@@ -7,7 +7,7 @@
              RequestedThemeVariant="Dark">
   <TrayIcon.Icons>
     <TrayIcons>
-      <TrayIcon Icon="{x:Static brand:BrandIdentity.IconUri}"
+      <TrayIcon Icon="{x:Static brand:BrandIdentity.TrayIconUri}"
                 ToolTipText="{x:Static brand:BrandIdentity.DisplayName}"
                 Command="{Binding ToggleWindowCommand}"
                 IsVisible="True">

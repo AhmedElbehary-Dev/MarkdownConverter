@@ -1,8 +1,10 @@
 using MarkdownConverter.Converters;
 using MarkdownConverter.Models;
 using MarkdownConverter.Platform;
+using MarkdownConverter.Services;
 using System;
 using System.Collections.ObjectModel;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -30,6 +32,7 @@ namespace MarkdownConverter.ViewModels
     {
         private readonly IUiPlatformServices _uiPlatformServices;
         private readonly ConversionService _conversionService;
+        private readonly OperationHistoryService? _operationHistory;
         private readonly IUiTimer _toastTimer;
         private readonly AsyncRelayCommand _browseCommand;
         private readonly AsyncRelayCommand _browseOutputFolderCommand;
@@ -54,10 +57,11 @@ namespace MarkdownConverter.ViewModels
         private bool _outputFolderManuallySet;
         private bool _isDropZoneActive;
 
-        public MainViewModel(ConversionService conversionService, IUiPlatformServices uiPlatformServices)
+        public MainViewModel(ConversionService conversionService, IUiPlatformServices uiPlatformServices, OperationHistoryService? operationHistory = null)
         {
             _conversionService = conversionService ?? throw new ArgumentNullException(nameof(conversionService));
             _uiPlatformServices = uiPlatformServices ?? throw new ArgumentNullException(nameof(uiPlatformServices));
+            _operationHistory = operationHistory;
 
             Formats = new ObservableCollection<FormatOption>
             {
@@ -564,6 +568,7 @@ namespace MarkdownConverter.ViewModels
             try
             {
                 await _conversionService.ConvertAsync(inputPath, outputPath, formatValue, progressReporter).ConfigureAwait(true);
+                await RecordOperationSafelyAsync("Markdown Converter", "Convert", [Path.GetFileName(inputPath)], outputPath).ConfigureAwait(true);
                 Progress = 100;
                 StatusText = "Complete";
                 StatusKind = StatusKind.Success;
@@ -641,6 +646,7 @@ namespace MarkdownConverter.ViewModels
                         await _conversionService.ConvertAsync(inputPath, outputPath, formatValue, progressReporter).ConfigureAwait(true);
                         succeeded++;
                         lastOutputPath = outputPath;
+                        await RecordOperationSafelyAsync("Markdown Converter", "Batch convert", [Path.GetFileName(inputPath)], outputPath).ConfigureAwait(true);
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
@@ -744,6 +750,19 @@ namespace MarkdownConverter.ViewModels
         private Task ShowAlertPopupAsync(string message, ToastKind kind)
         {
             return _uiPlatformServices.ShowMessageAsync(message, kind);
+        }
+
+        private async Task RecordOperationSafelyAsync(string tool, string action, IEnumerable<string> files, string outputPath)
+        {
+            if (_operationHistory is null) return;
+            try
+            {
+                await _operationHistory.RecordSuccessfulAsync(tool, action, files, outputPath).ConfigureAwait(true);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                System.Diagnostics.Trace.TraceError($"Could not record successful {tool} activity: {ex.Message}");
+            }
         }
 
         private void ShowToast(string message, ToastKind kind)

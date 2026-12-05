@@ -10,6 +10,7 @@ public class PdfCompressorViewModel : ViewModelBase, IActiveOperationState
 {
     private readonly PdfCompressorService _compressorService;
     private readonly IUiPlatformServices _platformServices;
+    private readonly OperationHistoryService? _operationHistory;
 
     private string _inputFilePath = string.Empty;
     private string _statusText = "Select a PDF file to compress.";
@@ -98,10 +99,11 @@ public class PdfCompressorViewModel : ViewModelBase, IActiveOperationState
     public AsyncRelayCommand CompressCommand { get; }
     public AsyncRelayCommand ReplaceOriginalCommand { get; }
 
-    public PdfCompressorViewModel(PdfCompressorService compressorService, IUiPlatformServices platformServices)
+    public PdfCompressorViewModel(PdfCompressorService compressorService, IUiPlatformServices platformServices, OperationHistoryService? operationHistory = null)
     {
         _compressorService = compressorService;
         _platformServices = platformServices;
+        _operationHistory = operationHistory;
 
         BrowsePdfCommand = new AsyncRelayCommand(BrowsePdfAsync, () => !IsCompressing);
         CompressCommand = new AsyncRelayCommand(CompressSaveAsAsync, () => !IsCompressing && HasFile);
@@ -175,11 +177,26 @@ public class PdfCompressorViewModel : ViewModelBase, IActiveOperationState
         HasResult = false;
         StatusText = $"Compressing with {QualityLabels[SelectedQualityIndex]}...";
 
-        var originalSize = new FileInfo(InputFilePath).Length;
+        var inputPath = InputFilePath;
+        var originalSize = new FileInfo(inputPath).Length;
 
         try
         {
-            var result = await _compressorService.CompressWithResultAsync(InputFilePath, outputPath, quality);
+            var result = await _compressorService.CompressWithResultAsync(inputPath, outputPath, quality);
+
+            if (_operationHistory is not null)
+            {
+                try
+                {
+                    await _operationHistory.RecordSuccessfulAsync(
+                        "PDF Compressor", "Compress",
+                        [Path.GetFileName(inputPath)], result.OutputPath);
+                }
+                catch (Exception historyError) when (historyError is not OperationCanceledException)
+                {
+                    System.Diagnostics.Trace.TraceError($"Could not record PDF Compressor activity: {historyError.Message}");
+                }
+            }
 
             var compressedSize = new FileInfo(result.OutputPath).Length;
             CompressedSizeText = PdfCompressorService.FormatFileSize(compressedSize);

@@ -38,3 +38,11 @@ Date: 2026-12-05. Branch: `feature/v3-semi-workspace`. Baseline: `59f2ebe6591865
 3. Dependency remediation and updater/package hardening.
 
 No commit, push, merge, release version change, tag, or publication was performed. Stop here for independent review; native verification and packaging risks remain open.
+
+## Quick Paste and History correction follow-up
+
+On the requested `57a086521b1ff67eec8dfdfc3bb7ab06e44d6cf5` baseline, Quick Paste now separates the selected row from the loaded editor document, validates safe index entries, preserves corrupt indexes, permits stale-entry removal, confirms note deletion, prevents export after save failure, avoids note/export filename collisions, and cleans temporary files. The dedicated History route provides All Activity and Saved Notes, local JSON operation history, newest-first/search/tool filters, open/load/folder actions and record removal without deleting output files. Successful operations are recorded from Markdown single/batch conversion, Quick Paste save/update/export, Image to PDF, PDF Compressor and PDF Editor. Existing Quick Paste location, IDs and JSON schema remain intact.
+
+New focused harness checks cover storage lifecycle/restart/backward compatibility/corruption/stale and unsafe paths, duplicate titles, loaded-document identity, failed-save export blocking, export collision/cleanup, confirmed stale deletion/busy protection, activity search/filter/open/folder/removal, Markdown batch recording, and image/PDF tool success logging. All **29 checks** pass. `dotnet build MarkdownConverter.sln -c Release` and `dotnet build MarkdownConverter.csproj -c Release --no-restore` both pass with zero warnings/errors. `git diff --check` passes.
+
+Native UI actions and Avalonia binding diagnostics could not be run: the Computer Use native pipe returned `The system cannot find the file specified`. Quick Paste Load/Delete/Save/Save & Export, History search/navigation/refresh therefore remain unverified in the actual Windows UI. HIS-01 through HIS-08 code/test dispositions are listed in `review-findings.md`.

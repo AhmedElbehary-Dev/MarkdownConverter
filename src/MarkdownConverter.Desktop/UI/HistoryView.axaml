@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MarkdownConverter.ViewModels;assembly=MarkdownConverter.Core"
+             x:Class="MarkdownConverter.Desktop.UI.HistoryView">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+    <Grid ColumnDefinitions="Auto,Auto,*,220,Auto">
+      <Button Content="All Activity" Command="{Binding ShowActivityCommand}" Classes="primary" />
+      <Button Grid.Column="1" Content="Saved Notes" Command="{Binding ShowSavedNotesCommand}" Classes="quiet" />
+      <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="secondary"
+                 Text="Review completed local operations and saved notes." />
+      <TextBox Grid.Column="3" Text="{Binding SearchQuery}" Watermark="Search history..." />
+      <ComboBox Grid.Column="4" Width="148" ItemsSource="{Binding ToolFilters}" SelectedItem="{Binding SelectedTool}" />
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Padding="8">
+      <Grid>
+        <ListBox ItemsSource="{Binding Activity}" IsVisible="{Binding ShowActivity}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="5">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Tool}" FontWeight="SemiBold" />
+                  <TextBlock Text="·" Classes="muted" />
+                  <TextBlock Text="{Binding Action}" />
+                </StackPanel>
+                <TextBlock Grid.Row="1" Text="{Binding FileNamesDisplay}" Classes="secondary" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="2" Text="{Binding CompletedAtUtc, StringFormat='{}{0:MMM d, yyyy  h:mm tt}'}" FontSize="11" Classes="muted" />
+                <StackPanel Grid.Column="1" Grid.RowSpan="3" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Button Content="Open" Command="{Binding $parent[HistoryView].((vm:HistoryViewModel)DataContext).OpenActivityCommand}"
+                          CommandParameter="{Binding}" IsEnabled="{Binding OutputExists}" Classes="flat compact" />
+                  <Button Content="Folder" Command="{Binding $parent[HistoryView].((vm:HistoryViewModel)DataContext).OpenFolderCommand}"
+                          CommandParameter="{Binding}" IsEnabled="{Binding OutputExists}" Classes="flat compact" />
+                  <Button Content="Remove record" Command="{Binding $parent[HistoryView].((vm:HistoryViewModel)DataContext).RemoveActivityCommand}"
+                          CommandParameter="{Binding}" Classes="flat compact" />
+                </StackPanel>
+                <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="Output file missing — activity can still be removed."
+                           FontSize="11" Foreground="#FF7777" IsVisible="{Binding OutputMissing}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <ListBox ItemsSource="{Binding SavedNotes}" IsVisible="{Binding ShowSavedNotes}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="5">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="1" Text="{Binding FileName}" Classes="secondary" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Row="2" Text="{Binding CreatedAt, StringFormat='{}{0:MMM d, yyyy  h:mm tt}'}" FontSize="11" Classes="muted" />
+                <StackPanel Grid.Column="1" Grid.RowSpan="3" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Button Content="Load" Command="{Binding $parent[HistoryView].((vm:HistoryViewModel)DataContext).LoadNoteCommand}"
+                          CommandParameter="{Binding}" IsEnabled="{Binding FileExists}" Classes="flat compact" />
+                  <Button Content="Delete note" Command="{Binding $parent[HistoryView].((vm:HistoryViewModel)DataContext).DeleteNoteCommand}"
+                          CommandParameter="{Binding}" Classes="flat compact" Foreground="#FF5555" />
+                </StackPanel>
+                <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="Saved file missing — note can be removed from the index."
+                           FontSize="11" Foreground="#FF7777" IsVisible="{Binding IsMissing}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Text="{Binding ActivityEmptyText}" IsVisible="{Binding ShowActivity}" Classes="secondary"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding NotesEmptyText}" IsVisible="{Binding ShowSavedNotes}" Classes="secondary"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="2" Text="{Binding StatusText}" Classes="secondary" TextWrapping="Wrap" />
+  </Grid>
+</UserControl>

@@ -214,6 +214,11 @@
       "dimensions": null,
       "format": "ICO"
     },
+    "tray/app.ico": {
+      "sha256": "2e68cf60d9f021799a011f0bd4f51bba8a1d01c3d30073f3b7cc7e9ed9abfb0b",
+      "dimensions": null,
+      "format": "ICO"
+    },
     "windows/msix/StoreLogo.png": {
       "sha256": "69636cf0a7b7ee5714cae3114d3323113c7aff76fbf7d77eb42577c48448adc0",
       "dimensions": [

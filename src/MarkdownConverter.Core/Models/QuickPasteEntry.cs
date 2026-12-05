@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace MarkdownConverter.Models
 {
@@ -11,5 +12,11 @@ namespace MarkdownConverter.Models
         public DateTime? LastExportedAt { get; set; }
         public string? LastExportFormat { get; set; }
         public long FileSizeBytes { get; set; }
+
+        [JsonIgnore]
+        public bool FileExists { get; set; }
+
+        [JsonIgnore]
+        public bool IsMissing => !FileExists;
     }
 }

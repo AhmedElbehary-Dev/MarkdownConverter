@@ -17,12 +17,14 @@ namespace MarkdownConverter.ViewModels
         private readonly IUiPlatformServices _uiPlatformServices;
         private readonly ConversionService _conversionService;
         private readonly QuickPasteStorageService _storageService;
+        private readonly OperationHistoryService? _operationHistory;
         private readonly IUiTimer _toastTimer;
 
         private string _title = string.Empty;
         private string _markdownContent = string.Empty;
         private OutputFormat _selectedFormat;
         private QuickPasteEntry? _selectedHistoryEntry;
+        private string? _loadedEntryId;
         private string _searchQuery = string.Empty;
         private bool _isBusy;
         private bool _isHistoryLoading;
@@ -37,11 +39,13 @@ namespace MarkdownConverter.ViewModels
         public QuickPasteViewModel(
             ConversionService conversionService, 
             IUiPlatformServices uiPlatformServices,
-            QuickPasteStorageService storageService)
+            QuickPasteStorageService storageService,
+            OperationHistoryService? operationHistory = null)
         {
             _conversionService = conversionService ?? throw new ArgumentNullException(nameof(conversionService));
             _uiPlatformServices = uiPlatformServices ?? throw new ArgumentNullException(nameof(uiPlatformServices));
             _storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
+            _operationHistory = operationHistory;
 
             Formats = new ObservableCollection<FormatOption>
             {
@@ -51,18 +55,20 @@ namespace MarkdownConverter.ViewModels
             };
             SelectedFormat = Formats.First().Value;
 
-            SaveCommand = new AsyncRelayCommand(SaveAsync, () => !IsBusy && !string.IsNullOrWhiteSpace(MarkdownContent));
-            SaveAndExportCommand = new AsyncRelayCommand(SaveAndExportAsync, () => !IsBusy && !string.IsNullOrWhiteSpace(MarkdownContent));
-            LoadEntryCommand = new AsyncRelayCommand<QuickPasteEntry>(LoadEntryAsync, _ => !IsBusy);
-            DeleteEntryCommand = new AsyncRelayCommand<QuickPasteEntry>(DeleteEntryAsync, _ => !IsBusy);
+            SaveCommand = new AsyncRelayCommand(async () => { await SaveAsync().ConfigureAwait(true); }, () => !IsBusy && !IsHistoryLoading && !string.IsNullOrWhiteSpace(MarkdownContent));
+            SaveAndExportCommand = new AsyncRelayCommand(SaveAndExportAsync, () => !IsBusy && !IsHistoryLoading && !string.IsNullOrWhiteSpace(MarkdownContent));
+            LoadEntryCommand = new AsyncRelayCommand<QuickPasteEntry>(LoadEntryAsync, _ => !IsBusy && !IsHistoryLoading);
+            DeleteEntryCommand = new AsyncRelayCommand<QuickPasteEntry>(DeleteEntryAsync, _ => !IsBusy && !IsHistoryLoading);
             ClearEditorCommand = new RelayCommand(_ => ClearEditor(), _ => !IsBusy);
             PasteFromClipboardCommand = new AsyncRelayCommand(PasteFromClipboardAsync, () => !IsBusy);
             SearchCommand = new RelayCommand(_ => FilterHistory(), _ => true);
 
             _toastTimer = _uiPlatformServices.CreateTimer(TimeSpan.FromSeconds(3), OnToastTimerTick);
 
-            _ = InitializeAsync();
+            Initialization = InitializeAsync();
         }
+
+        public Task Initialization { get; }
 
         private async Task InitializeAsync()
         {
@@ -73,6 +79,12 @@ namespace MarkdownConverter.ViewModels
                 await LoadHistoryAsync();
                 await CheckClipboardForAutoFillAsync();
                 StatusText = "Ready";
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                StatusText = "History could not be loaded. Existing saved data was left unchanged.";
+                StatusKind = StatusKind.Error;
+                ShowToast("Failed to load history: " + ex.Message, ViewModels.ToastKind.Error);
             }
             finally
             {
@@ -88,8 +100,16 @@ namespace MarkdownConverter.ViewModels
         public string Title
         {
             get => _title;
-            set => SetProperty(ref _title, value);
+            set
+            {
+                if (SetProperty(ref _title, value))
+                    OnPropertyChanged(nameof(EditorDocumentStatus));
+            }
         }
+
+        public string EditorDocumentStatus => LoadedEntryId is null
+            ? "New document — saving creates a separate note."
+            : $"Editing saved note: {Title}";
 
         public string MarkdownContent
         {
@@ -98,7 +118,7 @@ namespace MarkdownConverter.ViewModels
             {
                 if (SetProperty(ref _markdownContent, value))
                 {
-                    if (SelectedHistoryEntry == null && string.IsNullOrWhiteSpace(Title))
+                    if (LoadedEntryId is null && string.IsNullOrWhiteSpace(Title))
                     {
                         Title = _storageService.ExtractTitle(value);
                     }
@@ -123,7 +143,10 @@ namespace MarkdownConverter.ViewModels
             private set
             {
                 if (SetProperty(ref _isHistoryLoading, value))
+                {
                     OnPropertyChanged(nameof(IsHistoryEmpty));
+                    RaiseCommandStates();
+                }
             }
         }
 
@@ -141,6 +164,19 @@ namespace MarkdownConverter.ViewModels
             set => SetProperty(ref _selectedHistoryEntry, value);
         }
 
+        public string? LoadedEntryId
+        {
+            get => _loadedEntryId;
+            private set
+            {
+                if (SetProperty(ref _loadedEntryId, value))
+                {
+                    OnPropertyChanged(nameof(EditorDocumentStatus));
+                    RaiseCommandStates();
+                }
+            }
+        }
+
         public string SearchQuery
         {
             get => _searchQuery;
@@ -149,7 +185,7 @@ namespace MarkdownConverter.ViewModels
                 if (SetProperty(ref _searchQuery, value))
                 {
                     FilterHistory();
-                OnPropertyChanged(nameof(EmptyHistoryText));
+                    OnPropertyChanged(nameof(EmptyHistoryText));
                 }
             }
         }
@@ -208,7 +244,8 @@ namespace MarkdownConverter.ViewModels
 
         private async Task LoadHistoryAsync()
         {
-            _allHistory = await _storageService.LoadHistoryAsync();
+            var history = await _storageService.LoadHistoryAsync();
+            _allHistory = history;
             FilterHistory();
         }
 
@@ -248,9 +285,9 @@ namespace MarkdownConverter.ViewModels
             return text.Contains("# ") || text.Contains("```") || text.Contains("**") || text.Contains("- ") || text.Contains("* ");
         }
 
-        private async Task SaveAsync()
+        public async Task<bool> SaveAsync()
         {
-            if (string.IsNullOrWhiteSpace(MarkdownContent)) return;
+            if (IsBusy || IsHistoryLoading || string.IsNullOrWhiteSpace(MarkdownContent)) return false;
 
             IsBusy = true;
             StatusText = "Saving...";
@@ -259,29 +296,37 @@ namespace MarkdownConverter.ViewModels
             {
                 var finalTitle = string.IsNullOrWhiteSpace(Title) ? _storageService.ExtractTitle(MarkdownContent) : Title;
                 
-                if (SelectedHistoryEntry != null)
+                QuickPasteEntry savedEntry;
+                if (LoadedEntryId is { } loadedEntryId)
                 {
-                    await _storageService.UpdateAsync(SelectedHistoryEntry.Id, finalTitle, MarkdownContent);
+                    await _storageService.UpdateAsync(loadedEntryId, finalTitle, MarkdownContent);
                     Title = finalTitle;
-                    ShowToast("Updated successfuly", ViewModels.ToastKind.Success);
+                    savedEntry = (await _storageService.LoadHistoryAsync()).First(entry => entry.Id == loadedEntryId);
+                    await RecordOperationAsync("Update", savedEntry);
+                    ShowToast("Updated successfully", ViewModels.ToastKind.Success);
                 }
                 else
                 {
-                    var entry = await _storageService.SaveAsync(finalTitle, MarkdownContent);
-                    SelectedHistoryEntry = entry;
-                    Title = entry.Title;
+                    savedEntry = await _storageService.SaveAsync(finalTitle, MarkdownContent);
+                    LoadedEntryId = savedEntry.Id;
+                    SelectedHistoryEntry = savedEntry;
+                    Title = savedEntry.Title;
+                    await RecordOperationAsync("Save", savedEntry);
                     ShowToast("Saved to history", ViewModels.ToastKind.Success);
                 }
                 
                 await LoadHistoryAsync();
+                SelectedHistoryEntry = _allHistory.FirstOrDefault(entry => entry.Id == LoadedEntryId);
                 StatusText = "Saved";
                 StatusKind = StatusKind.Success;
+                return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 StatusText = "Save failed";
                 StatusKind = StatusKind.Error;
                 ShowToast("Failed to save: " + ex.Message, ViewModels.ToastKind.Error);
+                return false;
             }
             finally
             {
@@ -289,61 +334,81 @@ namespace MarkdownConverter.ViewModels
             }
         }
 
-        private async Task SaveAndExportAsync()
+        public async Task SaveAndExportAsync()
         {
-            await SaveAsync();
-            if (SelectedHistoryEntry == null) return;
+            if (!await SaveAsync().ConfigureAwait(true) || LoadedEntryId is not { } loadedEntryId)
+                return;
 
-            var outputFolder = await _uiPlatformServices.PickOutputFolderAsync(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-            if (string.IsNullOrWhiteSpace(outputFolder)) return;
-
+            var note = _allHistory.FirstOrDefault(entry => entry.Id == loadedEntryId);
+            if (note is null) return;
+            var markdownSnapshot = MarkdownContent;
+            var noteTitle = Title;
             IsBusy = true;
-            StatusText = "Converting...";
-            StatusKind = StatusKind.Info;
-
-            var ext = Formats.FirstOrDefault(f => f.Value == SelectedFormat)?.Extension ?? "pdf";
-            var outputPath = Path.Join(outputFolder, $"{SelectedHistoryEntry.Title}.{ext}");
+            string? tempMd = null;
 
             try
             {
+                var outputFolder = await _uiPlatformServices.PickOutputFolderAsync(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+                if (string.IsNullOrWhiteSpace(outputFolder)) return;
+
+                StatusText = "Converting...";
+                StatusKind = StatusKind.Info;
+                var ext = Formats.FirstOrDefault(f => f.Value == SelectedFormat)?.Extension ?? "pdf";
+                var outputPath = GetUniqueOutputPath(outputFolder, noteTitle, ext);
+
                 // Write temp markdown file for ConversionService
-                var tempMd = Path.GetTempFileName();
-                await File.WriteAllTextAsync(tempMd, MarkdownContent);
+                tempMd = Path.Combine(Path.GetTempPath(), "Nuvokitra-QuickPaste-" + Guid.NewGuid().ToString("N") + ".md");
+                await File.WriteAllTextAsync(tempMd, markdownSnapshot);
 
                 await _conversionService.ConvertAsync(tempMd, outputPath, ext);
-                File.Delete(tempMd);
 
-                await _storageService.MarkExportedAsync(SelectedHistoryEntry.Id, ext);
-                await LoadHistoryAsync();
+                await RecordHistorySafelyAsync("Export " + ext.ToUpperInvariant(), [note.FileName], outputPath, loadedEntryId);
+                try
+                {
+                    await _storageService.MarkExportedAsync(loadedEntryId, ext);
+                    await LoadHistoryAsync();
+                }
+                catch (Exception metadataError) when (metadataError is not OperationCanceledException)
+                {
+                    ShowToast("Export succeeded, but saved-note metadata could not be refreshed: " + metadataError.Message,
+                        ViewModels.ToastKind.Error);
+                }
 
                 StatusText = "Converted successfully";
                 StatusKind = StatusKind.Success;
-                await _uiPlatformServices.ShowMessageAsync("Export successful! Saved to:\\n" + outputPath, ViewModels.ToastKind.Success);
+                await _uiPlatformServices.ShowMessageAsync("Export successful! Saved to:" + Environment.NewLine + outputPath, ViewModels.ToastKind.Success);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 StatusText = "Export failed";
                 StatusKind = StatusKind.Error;
                 ShowToast("Failed to export: " + ex.Message, ViewModels.ToastKind.Error);
-                await _uiPlatformServices.ShowMessageAsync("Export failed:\\n" + ex.Message, ViewModels.ToastKind.Error);
+                await _uiPlatformServices.ShowMessageAsync("Export failed:" + Environment.NewLine + ex.Message, ViewModels.ToastKind.Error);
             }
             finally
             {
+                if (tempMd is not null)
+                {
+                    try { if (File.Exists(tempMd)) File.Delete(tempMd); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
                 IsBusy = false;
             }
         }
 
         private async Task LoadEntryAsync(QuickPasteEntry? entry)
         {
-            if (entry == null) return;
+            if (entry == null || IsBusy || IsHistoryLoading) return;
             IsBusy = true;
-            
             try
             {
                 var content = await _storageService.LoadContentAsync(entry.Id);
                 if (content != null)
                 {
                     SelectedHistoryEntry = entry;
+                    LoadedEntryId = entry.Id;
                     _markdownContent = content; // bypass property setter so it doesn't auto-extract title
                     OnPropertyChanged(nameof(MarkdownContent));
                     Title = entry.Title;
@@ -352,8 +417,16 @@ namespace MarkdownConverter.ViewModels
                 }
                 else
                 {
-                    ShowToast("File not found", ViewModels.ToastKind.Error);
+                    StatusText = "This saved note is missing. Remove its stale history entry or restore the file.";
+                    StatusKind = StatusKind.Error;
+                    ShowToast("Saved note file not found", ViewModels.ToastKind.Error);
                 }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                StatusText = "Load failed";
+                StatusKind = StatusKind.Error;
+                ShowToast("Failed to load note: " + ex.Message, ViewModels.ToastKind.Error);
             }
             finally
             {
@@ -361,23 +434,41 @@ namespace MarkdownConverter.ViewModels
             }
         }
 
-        private async Task DeleteEntryAsync(QuickPasteEntry? entry)
+        public async Task DeleteEntryAsync(QuickPasteEntry? entry)
         {
-            if (entry == null) return;
-            
-            await _storageService.DeleteAsync(entry.Id);
-            await LoadHistoryAsync();
-            
-            if (SelectedHistoryEntry?.Id == entry.Id)
+            if (entry == null || IsBusy || IsHistoryLoading) return;
+            IsBusy = true;
+            try
             {
-                ClearEditor();
+                if (!await _uiPlatformServices.ShowConfirmAsync(
+                    "Delete saved note?",
+                    $"Delete '{entry.Title}' from Quick Paste? This removes the saved note file and its history entry."))
+                    return;
+
+                await _storageService.DeleteAsync(entry.Id);
+                await LoadHistoryAsync();
+                if (LoadedEntryId == entry.Id)
+                    ClearEditor();
+                else if (SelectedHistoryEntry?.Id == entry.Id)
+                    SelectedHistoryEntry = null;
+                ShowToast("Deleted saved note", ViewModels.ToastKind.Success);
             }
-            ShowToast("Deleted from history", ViewModels.ToastKind.Success);
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                StatusText = "Delete failed";
+                StatusKind = StatusKind.Error;
+                ShowToast("Failed to delete note: " + ex.Message, ViewModels.ToastKind.Error);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private void ClearEditor()
         {
             SelectedHistoryEntry = null;
+            LoadedEntryId = null;
             MarkdownContent = string.Empty;
             Title = string.Empty;
             StatusText = "Ready";
@@ -413,6 +504,44 @@ namespace MarkdownConverter.ViewModels
         {
             SaveCommand.RaiseCanExecuteChanged();
             SaveAndExportCommand.RaiseCanExecuteChanged();
+            LoadEntryCommand.RaiseCanExecuteChanged();
+            DeleteEntryCommand.RaiseCanExecuteChanged();
+            ClearEditorCommand.RaiseCanExecuteChanged();
+            PasteFromClipboardCommand.RaiseCanExecuteChanged();
+        }
+
+        public Task LoadEntryByIdAsync(string id)
+        {
+            var entry = _allHistory.FirstOrDefault(candidate => candidate.Id == id);
+            return LoadEntryAsync(entry);
+        }
+
+        private async Task RecordOperationAsync(string action, QuickPasteEntry entry)
+        {
+            await RecordHistorySafelyAsync(action, [entry.FileName], _storageService.GetFilePath(entry.Id), entry.Id);
+        }
+
+        private async Task RecordHistorySafelyAsync(string action, IEnumerable<string> files, string? outputPath, string entryId)
+        {
+            if (_operationHistory is null) return;
+            try
+            {
+                await _operationHistory.RecordSuccessfulAsync("Quick Paste", action, files, outputPath, entryId);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                ShowToast("Saved, but activity history could not be updated: " + ex.Message, ViewModels.ToastKind.Error);
+            }
+        }
+
+        private static string GetUniqueOutputPath(string folder, string title, string extension)
+        {
+            var safeTitle = string.Join("_", title.Split(Path.GetInvalidFileNameChars())).Trim().TrimEnd('.', ' ');
+            if (string.IsNullOrWhiteSpace(safeTitle)) safeTitle = "Untitled";
+            var candidate = Path.Join(folder, $"{safeTitle}.{extension}");
+            for (var suffix = 2; File.Exists(candidate) || Directory.Exists(candidate); suffix++)
+                candidate = Path.Join(folder, $"{safeTitle} ({suffix}).{extension}");
+            return candidate;
         }
     }
 }

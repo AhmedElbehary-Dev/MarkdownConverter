@@ -4,6 +4,7 @@ using MarkdownConverter.Desktop.UI;
 using MarkdownConverter.Desktop.Services;
 using MarkdownConverter.Platform;
 using MarkdownConverter.Services;
+using MarkdownConverter.Models;
 using MarkdownConverter.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -38,6 +39,17 @@ internal static class Program
         await RunAsync(nameof(ImageToPdf_MoveItemPreservesDuplicatePathIdentity), ImageToPdf_MoveItemPreservesDuplicatePathIdentity);
         await RunAsync(nameof(PdfEditor_BusyStateDisablesPageActionsAndReload), PdfEditor_BusyStateDisablesPageActionsAndReload);
         await RunAsync(nameof(AutoUpdater_SelectReleaseAssetRequiresExactNameAndDigest), AutoUpdater_SelectReleaseAssetRequiresExactNameAndDigest);
+        await RunAsync(nameof(QuickPasteStorage_SaveLoadUpdateExportDeleteAndRestart), QuickPasteStorage_SaveLoadUpdateExportDeleteAndRestart);
+        await RunAsync(nameof(QuickPasteStorage_StaleEntriesRemainRemovableAndCorruptionIsPreserved), QuickPasteStorage_StaleEntriesRemainRemovableAndCorruptionIsPreserved);
+        await RunAsync(nameof(QuickPasteStorage_RejectsUnsafeIndexedPaths), QuickPasteStorage_RejectsUnsafeIndexedPaths);
+        await RunAsync(nameof(QuickPasteViewModel_SelectionDoesNotChangeLoadedDocumentIdentity), QuickPasteViewModel_SelectionDoesNotChangeLoadedDocumentIdentity);
+        await RunAsync(nameof(QuickPasteViewModel_SaveFailureStopsSaveAndExport), QuickPasteViewModel_SaveFailureStopsSaveAndExport);
+        await RunAsync(nameof(QuickPasteViewModel_SaveAndExportRefreshesHistoryWithoutOverwriting), QuickPasteViewModel_SaveAndExportRefreshesHistoryWithoutOverwriting);
+        await RunAsync(nameof(QuickPasteViewModel_DeleteConfirmsAndCanRemoveStaleNotes), QuickPasteViewModel_DeleteConfirmsAndCanRemoveStaleNotes);
+        await RunAsync(nameof(OperationHistory_PersistsAndRemovalNeverDeletesOutput), OperationHistory_PersistsAndRemovalNeverDeletesOutput);
+        await RunAsync(nameof(HistoryViewModel_SearchToolFilterAndMissingRecords), HistoryViewModel_SearchToolFilterAndMissingRecords);
+        await RunAsync(nameof(OperationHistory_RecordsMarkdownBatchPerSuccessfulFile), OperationHistory_RecordsMarkdownBatchPerSuccessfulFile);
+        await RunAsync(nameof(OperationHistory_RecordsImagePdfCompressorAndEditorSuccess), OperationHistory_RecordsImagePdfCompressorAndEditorSuccess);
 
         Console.WriteLine();
         if (Failures.Any())
@@ -386,6 +398,340 @@ internal static class Program
         return Task.CompletedTask;
     }
 
+    private static async Task QuickPasteStorage_SaveLoadUpdateExportDeleteAndRestart()
+    {
+        using var temp = new TempDir();
+        var storagePath = Path.Join(temp.Path, "QuickPaste");
+        Directory.CreateDirectory(storagePath);
+        await File.WriteAllTextAsync(Path.Join(storagePath, "legacy.md"), "# Legacy note\noriginal");
+        var legacy = new QuickPasteEntry
+        {
+            Id = "legacy-id",
+            Title = "Legacy note",
+            FileName = "legacy.md",
+            CreatedAt = DateTime.UtcNow.AddDays(-2),
+            FileSizeBytes = 22
+        };
+        await File.WriteAllTextAsync(Path.Join(storagePath, "index.json"), System.Text.Json.JsonSerializer.Serialize(new[] { legacy }));
+        var storage = new QuickPasteStorageService(storagePath);
+        Assert((await storage.LoadHistoryAsync()).Single().Id == "legacy-id", "Existing Quick Paste index records must remain readable.");
+        var first = await storage.SaveAsync("Repeated title", "# First\noriginal");
+        var second = await storage.SaveAsync("Repeated title", "# Second\nother");
+
+        Assert(first.Id != second.Id, "Saved notes must have independent IDs.");
+        Assert(first.FileName != second.FileName, "Repeated titles saved at the same time must not collide.");
+        Assert(await storage.LoadContentAsync(first.Id) == "# First\noriginal", "Load should return the saved note content.");
+
+        await storage.UpdateAsync(first.Id, "Updated title", "# First\nupdated");
+        await storage.MarkExportedAsync(first.Id, "xlsx");
+        var restartedStorage = new QuickPasteStorageService(storagePath);
+        var historyAfterRestart = await restartedStorage.LoadHistoryAsync();
+        var reloaded = historyAfterRestart.Single(entry => entry.Id == first.Id);
+        Assert(await restartedStorage.LoadContentAsync(first.Id) == "# First\nupdated", "Update must persist the replacement content.");
+        Assert(reloaded.Title == "Updated title" && reloaded.LastExportFormat == "xlsx" && reloaded.LastExportedAt.HasValue,
+            "Title and export metadata must survive a new service instance.");
+        Assert(historyAfterRestart.Any(entry => entry.Id == "legacy-id"), "New writes must preserve existing note IDs and schema entries.");
+
+        var notePath = restartedStorage.GetFilePath(first.Id)!;
+        await restartedStorage.DeleteAsync(first.Id);
+        Assert(!File.Exists(notePath), "Deleting a saved note must remove its note file.");
+        Assert((await restartedStorage.LoadHistoryAsync()).All(entry => entry.Id != first.Id), "Deleted note must leave the index.");
+    }
+
+    private static async Task QuickPasteStorage_StaleEntriesRemainRemovableAndCorruptionIsPreserved()
+    {
+        using var temp = new TempDir();
+        var storagePath = Path.Join(temp.Path, "QuickPaste");
+        var storage = new QuickPasteStorageService(storagePath);
+        var stale = await storage.SaveAsync("Stale", "# Stale");
+        File.Delete(storage.GetFilePath(stale.Id)!);
+
+        var rows = await new QuickPasteStorageService(storagePath).LoadHistoryAsync();
+        var staleRow = rows.Single(entry => entry.Id == stale.Id);
+        Assert(!staleRow.FileExists, "An indexed but absent note file must be marked missing.");
+        Assert(await storage.LoadContentAsync(stale.Id) is null, "Missing note content must load as unavailable.");
+        await storage.DeleteAsync(stale.Id);
+        Assert((await storage.LoadHistoryAsync()).All(entry => entry.Id != stale.Id), "Stale index records must be deletable.");
+
+        var corruptIndex = Path.Join(storagePath, "index.json");
+        const string corrupt = "{ this is not valid json";
+        await File.WriteAllTextAsync(corruptIndex, corrupt);
+        await AssertThrowsAsync<InvalidDataException>(() => storage.LoadHistoryAsync());
+        await AssertThrowsAsync<InvalidDataException>(() => storage.SaveAsync("Must not overwrite", "# data"));
+        Assert(await File.ReadAllTextAsync(corruptIndex) == corrupt, "Corrupt index bytes must remain untouched after a failed save.");
+        Assert(!Directory.EnumerateFiles(storagePath, "*.tmp").Any(), "Temporary files must be cleaned after a failed save.");
+    }
+
+    private static async Task QuickPasteStorage_RejectsUnsafeIndexedPaths()
+    {
+        using var temp = new TempDir();
+        var storagePath = Path.Join(temp.Path, "QuickPaste");
+        Directory.CreateDirectory(storagePath);
+        var outside = Path.Join(temp.Path, "outside.md");
+        await File.WriteAllTextAsync(outside, "preserve");
+        var unsafeEntry = new QuickPasteEntry { Id = "unsafe", Title = "Unsafe", FileName = "..\\outside.md" };
+        var index = Path.Join(storagePath, "index.json");
+        var bytes = System.Text.Json.JsonSerializer.Serialize(new[] { unsafeEntry });
+        await File.WriteAllTextAsync(index, bytes);
+
+        await AssertThrowsAsync<InvalidDataException>(() => new QuickPasteStorageService(storagePath).LoadHistoryAsync());
+        Assert(await File.ReadAllTextAsync(outside) == "preserve", "Index traversal must not access or alter files outside Quick Paste storage.");
+        Assert(await File.ReadAllTextAsync(index) == bytes, "Unsafe index content must remain available for recovery.");
+    }
+
+    private static async Task QuickPasteViewModel_SelectionDoesNotChangeLoadedDocumentIdentity()
+    {
+        using var temp = new TempDir();
+        var storage = new QuickPasteStorageService(Path.Join(temp.Path, "QuickPaste"));
+        var first = await storage.SaveAsync("First", "# First\noriginal");
+        var second = await storage.SaveAsync("Second", "# Second\nkeep");
+        using var vm = new QuickPasteViewModel(new ConversionService(), new FakeUiPlatformServices(), storage);
+        await vm.Initialization;
+
+        await vm.LoadEntryByIdAsync(first.Id);
+        vm.SelectedHistoryEntry = vm.History.Single(entry => entry.Id == second.Id);
+        Assert(vm.LoadedEntryId == first.Id, "Selecting another row must not change the loaded document ID.");
+        vm.MarkdownContent = "# First\nupdated";
+        Assert(await vm.SaveAsync(), "The loaded note should save successfully.");
+        Assert(await storage.LoadContentAsync(first.Id) == "# First\nupdated", "Save should update the document actually loaded in the editor.");
+        Assert(await storage.LoadContentAsync(second.Id) == "# Second\nkeep", "Selecting another row must not overwrite that note.");
+
+        vm.ClearEditorCommand.Execute(null);
+        vm.SelectedHistoryEntry = vm.History.Single(entry => entry.Id == second.Id);
+        vm.MarkdownContent = "# New note\nnew content";
+        Assert(vm.LoadedEntryId is null && vm.Title == "New note",
+            "Selecting a row without loading it must leave the editor as a new document and keep title auto-detection active.");
+    }
+
+    private static async Task QuickPasteViewModel_SaveFailureStopsSaveAndExport()
+    {
+        using var temp = new TempDir();
+        var storagePath = Path.Join(temp.Path, "QuickPaste");
+        Directory.CreateDirectory(storagePath);
+        var indexPath = Path.Join(storagePath, "index.json");
+        const string corrupt = "not-json";
+        await File.WriteAllTextAsync(indexPath, corrupt);
+        var ui = new FakeUiPlatformServices { NextOutputFolder = temp.Path };
+        using var vm = new QuickPasteViewModel(new ConversionService(), ui, new QuickPasteStorageService(storagePath));
+        await vm.Initialization;
+        vm.Title = "Unsaved";
+        vm.MarkdownContent = "# Unsaved\ncontent";
+
+        await vm.SaveAndExportAsync();
+
+        Assert(ui.PickOutputFolderCalls == 0, "Export must not begin or prompt after the note save failed.");
+        Assert(await File.ReadAllTextAsync(indexPath) == corrupt, "The failed save must preserve the damaged index for recovery.");
+        Assert(!Directory.EnumerateFiles(temp.Path, "Unsaved*.xlsx").Any(), "No export may be written after save failure.");
+    }
+
+    private static async Task QuickPasteViewModel_SaveAndExportRefreshesHistoryWithoutOverwriting()
+    {
+        using var temp = new TempDir();
+        var storage = new QuickPasteStorageService(Path.Join(temp.Path, "QuickPaste"));
+        var operationHistory = new OperationHistoryService(Path.Join(temp.Path, "OperationHistory"));
+        var ui = new FakeUiPlatformServices { NextOutputFolder = temp.Path };
+        using var vm = new QuickPasteViewModel(new ConversionService(), ui, storage, operationHistory);
+        await vm.Initialization;
+        var tempMarkdownBefore = Directory.GetFiles(Path.GetTempPath(), "Nuvokitra-QuickPaste-*.md").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        vm.Title = "Export note";
+        vm.MarkdownContent = "# Export note\n\n|Name|Value|\n|---|---|\n|A|1|";
+        vm.SelectedFormat = OutputFormat.Excel;
+
+        await vm.SaveAndExportAsync();
+        await vm.SaveAndExportAsync();
+
+        var exports = Directory.GetFiles(temp.Path, "Export note*.xlsx");
+        Assert(exports.Length == 2, "Repeated exports must use distinct paths and preserve previous output.");
+        Assert(vm.History.Any(entry => entry.Id == vm.LoadedEntryId), "Quick Paste history should refresh after save and export.");
+        var records = await operationHistory.LoadAsync();
+        Assert(records.Count(record => record.Tool == "Quick Paste" && record.Action == "Export XLSX") == 2,
+            "Only successful Quick Paste exports should be recorded.");
+        Assert(records.Any(record => record.Tool == "Quick Paste" && record.Action == "Save")
+            && records.Any(record => record.Tool == "Quick Paste" && record.Action == "Update"),
+            "Successful Quick Paste saves and updates should be recorded.");
+        Assert(Directory.GetFiles(Path.GetTempPath(), "Nuvokitra-QuickPaste-*.md")
+            .All(path => tempMarkdownBefore.Contains(path)), "Save & Export temporary Markdown files must be cleaned up.");
+    }
+
+    private static async Task OperationHistory_PersistsAndRemovalNeverDeletesOutput()
+    {
+        using var temp = new TempDir();
+        var output = Path.Join(temp.Path, "user-output.txt");
+        await File.WriteAllTextAsync(output, "keep this user file");
+        var service = new OperationHistoryService(Path.Join(temp.Path, "History"));
+        var record = await service.RecordSuccessfulAsync("Markdown Converter", "Convert", ["note.md"], output);
+        var restarted = new OperationHistoryService(service.StorageDirectory);
+        Assert((await restarted.LoadAsync()).Single().OperationId == record.OperationId,
+            "Activity records should persist across service instances.");
+        await restarted.RemoveAsync(record.OperationId);
+        Assert(File.Exists(output) && await File.ReadAllTextAsync(output) == "keep this user file",
+            "Removing activity must never delete the user output.");
+        Assert((await restarted.LoadAsync()).Count == 0, "Removing the operation should only remove the activity record.");
+    }
+
+    private static async Task HistoryViewModel_SearchToolFilterAndMissingRecords()
+    {
+        using var temp = new TempDir();
+        var service = new OperationHistoryService(Path.Join(temp.Path, "History"));
+        var output = Path.Join(temp.Path, "missing.pdf");
+        await service.RecordSuccessfulAsync("PDF Editor", "Delete pages", ["source.pdf"], output);
+        var existingOutput = Path.Join(temp.Path, "guide.docx");
+        await File.WriteAllTextAsync(existingOutput, "output");
+        await service.RecordSuccessfulAsync("Markdown Converter", "Convert", ["guide.md"], existingOutput);
+        var storage = new QuickPasteStorageService(Path.Join(temp.Path, "QuickPaste"));
+        var ui = new FakeUiPlatformServices();
+        var vm = new HistoryViewModel(service, storage, ui, _ => Task.CompletedTask);
+        await vm.Initialization;
+
+        Assert(vm.Activity.Count == 2, "All Activity should contain both recorded tools.");
+        Assert(vm.Activity[0].CompletedAtUtc >= vm.Activity[1].CompletedAtUtc, "Activity should be newest first.");
+        Assert(vm.Activity.Any(record => record.OutputMissing), "Missing output files must be marked and retained.");
+        var existingRecord = vm.Activity.Single(record => record.Tool == "Markdown Converter");
+        await vm.OpenActivityAsync(existingRecord);
+        vm.OpenFolder(existingRecord);
+        Assert(ui.OpenedPaths.Contains(existingOutput) && ui.OpenedPaths.Contains(temp.Path),
+            "Open output and output folder actions should use the recorded path.");
+        vm.SelectedTool = "PDF Editor";
+        vm.SearchQuery = "source.pdf";
+        Assert(vm.Activity.Count == 1, "Tool filtering and search should combine.");
+        var missing = vm.Activity.Single();
+        Assert(!missing.OutputExists, "Missing output row should remain identifiable for removal.");
+        await vm.RemoveActivityAsync(missing);
+        Assert(File.Exists(output) == false, "The referenced missing file should remain missing.");
+        Assert((await service.LoadAsync()).Count == 1, "Removing a missing-output record should only remove its index record.");
+
+        var note = await storage.SaveAsync("History note", "# History note");
+        vm.SearchQuery = string.Empty;
+        vm.SelectedTool = "All tools";
+        await vm.RefreshAsync();
+        vm.ShowSavedNotesCommand.Execute(null);
+        Assert(vm.ShowSavedNotes && vm.SavedNotes.Single().Id == note.Id,
+            "Saved Notes should show existing Quick Paste records independently of activity.");
+        var loadedId = string.Empty;
+        var notesVm = new HistoryViewModel(service, storage, ui, id => { loadedId = id; return Task.CompletedTask; });
+        await notesVm.Initialization;
+        await notesVm.LoadNoteAsync((await storage.LoadHistoryAsync()).Single());
+        Assert(loadedId == note.Id, "Saved Notes load action should navigate with the preserved note ID.");
+    }
+
+    private static async Task QuickPasteViewModel_DeleteConfirmsAndCanRemoveStaleNotes()
+    {
+        using var temp = new TempDir();
+        var storage = new QuickPasteStorageService(Path.Join(temp.Path, "QuickPaste"));
+        var note = await storage.SaveAsync("Stale note", "# Stale");
+        File.Delete(storage.GetFilePath(note.Id)!);
+        var ui = new FakeUiPlatformServices { NextConfirmResult = false };
+        using var deleteVm = new QuickPasteViewModel(new ConversionService(), ui, storage);
+        await deleteVm.Initialization;
+        deleteVm.MarkdownContent = "# Keep editing";
+
+        await deleteVm.DeleteEntryAsync(deleteVm.History.Single(entry => entry.Id == note.Id));
+        Assert((await storage.LoadHistoryAsync()).Any(entry => entry.Id == note.Id), "Canceling the note confirmation must preserve its stale index record.");
+        var pendingConfirmation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        ui.PendingConfirmation = pendingConfirmation;
+        var pendingDelete = deleteVm.DeleteEntryAsync(deleteVm.History.Single(entry => entry.Id == note.Id));
+        Assert(deleteVm.IsBusy && !deleteVm.SaveCommand.CanExecute(null)
+            && !deleteVm.LoadEntryCommand.CanExecute(deleteVm.History.Single(entry => entry.Id == note.Id)),
+            "Delete confirmation should keep other Quick Paste operations disabled while pending.");
+        pendingConfirmation.SetResult(true);
+        await pendingDelete;
+        Assert((await storage.LoadHistoryAsync()).All(entry => entry.Id != note.Id), "Confirmed deletion must remove a stale index record.");
+        Assert(ui.Dialogs.Any(dialog => dialog.Message.Contains("Delete saved note?", StringComparison.Ordinal)),
+            "Deleting a Quick Paste note must ask for explicit confirmation.");
+    }
+
+    private static async Task OperationHistory_RecordsMarkdownBatchPerSuccessfulFile()
+    {
+        using var temp = new TempDir();
+        var input1 = Path.Join(temp.Path, "one.md");
+        var input2 = Path.Join(temp.Path, "two.md");
+        var output = Path.Join(temp.Path, "output");
+        Directory.CreateDirectory(output);
+        await File.WriteAllTextAsync(input1, "# One\n\n|Name|Value|\n|---|---|\n|A|1|");
+        await File.WriteAllTextAsync(input2, "# Two\n\n|Name|Value|\n|---|---|\n|B|2|");
+        var history = new OperationHistoryService(Path.Join(temp.Path, "History"));
+        var ui = new FakeUiPlatformServices();
+        using var vm = new MainViewModel(new ConversionService(), ui, history)
+        {
+            OutputFolder = output,
+            SelectedFormat = OutputFormat.Excel,
+            OpenAfterConvert = false
+        };
+        vm.SetSelectedMarkdownPaths([input1, input2]);
+        vm.ConvertCommand.Execute(null);
+        await WaitForAsync(() => !vm.IsBusy, TimeSpan.FromSeconds(60));
+
+        var records = await history.LoadAsync();
+        Assert(records.Count == 2, "Batch conversion must record each successful output independently.");
+        Assert(records.All(record => record.Tool == "Markdown Converter" && record.Action == "Batch convert" && record.Status == "Succeeded"),
+            "Batch records must identify the tool, action, and successful status.");
+        Assert(records.SelectMany(record => record.FileNames).ToHashSet(StringComparer.Ordinal).SetEquals(["one.md", "two.md"]),
+            "Batch records must preserve each converted filename.");
+        Assert(records.All(record => record.OutputExists), "Only completed batch outputs should be logged.");
+    }
+
+    private static async Task OperationHistory_RecordsImagePdfCompressorAndEditorSuccess()
+    {
+        using var temp = new TempDir();
+        var history = new OperationHistoryService(Path.Join(temp.Path, "History"));
+
+        var imagePath = Path.Join(FindRepoRoot(), "src", "MarkdownConverter.Desktop", "Assets", "Branding", "generated", "app", "brand_mark-16.png");
+        Assert(File.Exists(imagePath), "Test image fixture should exist.");
+        var imageOutput = Path.Join(temp.Path, "images.pdf");
+        var imageUi = new FakeUiPlatformServices { NextSavePdfPath = imageOutput };
+        var imageVm = new ImageToPdfViewModel(new ImageToPdfService(), imageUi, history);
+        imageVm.Images.Add(new ImageItemViewModel(imagePath));
+        imageVm.CombineToPdfCommand.Execute(null);
+        await WaitForAsync(() => !imageVm.IsProcessing, TimeSpan.FromSeconds(30));
+        Assert(File.Exists(imageOutput), "Image to PDF should produce its selected output: " + imageVm.StatusText);
+
+        var inputPdf = CreatePdf(Path.Join(temp.Path, "source.pdf"), 2);
+        var compressorOutput = Path.Join(temp.Path, "compressed.pdf");
+        var compressorUi = new FakeUiPlatformServices { NextSavePdfPath = compressorOutput };
+        var compressorVm = new PdfCompressorViewModel(new PdfCompressorService(), compressorUi, history)
+        {
+            InputFilePath = inputPdf
+        };
+        compressorVm.CompressCommand.Execute(null);
+        await WaitForAsync(() => !compressorVm.IsCompressing, TimeSpan.FromSeconds(90));
+        Assert(compressorVm.HasResult, "PDF Compressor should complete before recording success: " + compressorVm.StatusText);
+
+        var editorVm = new PdfEditorViewModel(new PdfEditorService(), new FakeUiPlatformServices(), history)
+        {
+            FilePath = inputPdf
+        };
+        editorVm.Pages.Add(new PdfPageViewModel(new PdfPageImage { PageNumber = 1, Width = 1, Height = 1 }));
+        editorVm.Pages.Add(new PdfPageViewModel(new PdfPageImage { PageNumber = 2, Width = 1, Height = 1 }));
+        editorVm.Pages[0].IsSelected = true;
+        editorVm.DeleteSelectedPagesCommand.Execute(null);
+        var editorOutput = Path.Join(temp.Path, "source_deleted_1.pdf");
+        await WaitForAsync(() => !editorVm.IsExporting, TimeSpan.FromSeconds(30));
+        Assert(File.Exists(editorOutput), "PDF Editor should produce its output: " + editorVm.StatusText);
+
+        var records = await history.LoadAsync();
+        Assert(records.Any(record => record.Tool == "Image to PDF" && record.OutputPath == imageOutput && record.Status == "Succeeded"),
+            "Successful image combination must be recorded.");
+        Assert(records.Any(record => record.Tool == "PDF Compressor" && record.OutputPath == compressorOutput && record.Status == "Succeeded"),
+            "Successful compression must be recorded.");
+        Assert(records.Any(record => record.Tool == "PDF Editor" && record.OutputPath == editorOutput && record.Status == "Succeeded"),
+            "Successful editor export must be recorded.");
+    }
+
+    private static string CreatePdf(string path, int pages)
+    {
+        using var document = new PdfSharp.Pdf.PdfDocument();
+        for (var i = 0; i < pages; i++) document.AddPage();
+        document.Save(path);
+        return path;
+    }
+
+    private static async Task AssertThrowsAsync<TException>(Func<Task> action) where TException : Exception
+    {
+        try { await action(); }
+        catch (TException) { return; }
+        throw new InvalidOperationException($"Expected {typeof(TException).Name}.");
+    }
+
     private static MainViewModel CreateViewModel(out FakeUiPlatformServices ui)
     {
         ui = new FakeUiPlatformServices();
@@ -483,6 +829,18 @@ internal static class Program
 
         public string? NextOutputFolder { get; set; }
 
+        public string? NextPdfPath { get; set; }
+
+        public string[]? NextImagePaths { get; set; }
+
+        public string? NextSavePdfPath { get; set; }
+
+        public bool NextConfirmResult { get; set; } = true;
+
+        public TaskCompletionSource<bool>? PendingConfirmation { get; set; }
+
+        public int PickOutputFolderCalls { get; private set; }
+
         public List<(string Message, ToastKind Kind)> Dialogs { get; } = [];
 
         public List<string> OpenedPaths { get; } = [];
@@ -491,13 +849,17 @@ internal static class Program
         
         public Task<string[]?> PickMarkdownFilesAsync() => Task.FromResult(NextMarkdownPath is null ? null : new[] { NextMarkdownPath });
 
-        public Task<string?> PickPdfFileAsync() => Task.FromResult<string?>(null);
+        public Task<string?> PickPdfFileAsync() => Task.FromResult(NextPdfPath);
         
-        public Task<string[]?> PickImageFilesAsync() => Task.FromResult<string[]?>(null);
+        public Task<string[]?> PickImageFilesAsync() => Task.FromResult(NextImagePaths);
         
-        public Task<string?> SavePdfFileAsync(string suggestedName) => Task.FromResult<string?>(null);
+        public Task<string?> SavePdfFileAsync(string suggestedName) => Task.FromResult(NextSavePdfPath);
 
-        public Task<string?> PickOutputFolderAsync(string? initialPath) => Task.FromResult(NextOutputFolder);
+        public Task<string?> PickOutputFolderAsync(string? initialPath)
+        {
+            PickOutputFolderCalls++;
+            return Task.FromResult(NextOutputFolder);
+        }
 
         public void OpenPathWithShell(string path) => OpenedPaths.Add(path);
 
@@ -514,7 +876,7 @@ internal static class Program
         public Task<bool> ShowConfirmAsync(string title, string message)
         {
             Dialogs.Add((title + ": " + message, ToastKind.Neutral));
-            return Task.FromResult(true);
+            return PendingConfirmation?.Task ?? Task.FromResult(NextConfirmResult);
         }
 
         public IUiTimer CreateTimer(TimeSpan interval, Action tick)

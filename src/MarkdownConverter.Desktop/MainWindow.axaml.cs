@@ -24,18 +24,31 @@ public partial class MainWindow : UrsaWindow
     private readonly WorkspaceNavigationState _navigation = new();
     private readonly Dictionary<string, Control> _pages = new(StringComparer.Ordinal);
     private readonly Func<Func<Window?>, MainViewModel> _viewModelFactory;
+    private readonly OperationHistoryService _operationHistory;
+    private readonly QuickPasteStorageService _quickPasteStorage;
     private AvaloniaUiPlatformServices _platformServices = null!;
     private bool _linuxDesktopIdentityApplied;
     private bool _exitNoticeOpen;
 
     public MainWindow()
-        : this(getOwner => new MainViewModel(new ConversionService(), new AvaloniaUiPlatformServices(getOwner)))
     {
+        _operationHistory = new OperationHistoryService();
+        _quickPasteStorage = new QuickPasteStorageService();
+        _viewModelFactory = getOwner => new MainViewModel(
+            new ConversionService(), new AvaloniaUiPlatformServices(getOwner), _operationHistory);
+        InitializeWindow();
     }
 
     public MainWindow(Func<Func<Window?>, MainViewModel> viewModelFactory)
     {
         _viewModelFactory = viewModelFactory ?? throw new ArgumentNullException(nameof(viewModelFactory));
+        _operationHistory = new OperationHistoryService();
+        _quickPasteStorage = new QuickPasteStorageService();
+        InitializeWindow();
+    }
+
+    private void InitializeWindow()
+    {
         InitializeComponent();
         _platformServices = new AvaloniaUiPlatformServices(() => this);
         AppVersionText.Text = GetVersionText();
@@ -136,6 +149,11 @@ public partial class MainWindow : UrsaWindow
 
     private void ShowRoute(string route, Control page)
     {
+        if (page is HistoryView { ViewModel: { } historyViewModel })
+        {
+            _ = historyViewModel.RefreshAsync();
+        }
+
         var title = GetRouteTitle(route);
         PageHost.Content = page;
         var isOverview = route == "overview";
@@ -171,10 +189,12 @@ public partial class MainWindow : UrsaWindow
             "overview" => new OverviewDashboardView(NavigateTo),
             "markdown" => new MarkdownConverterView(_viewModelFactory(() => this)),
             "quickpaste" => new QuickPasteView(new QuickPasteViewModel(
-                new ConversionService(), _platformServices, new QuickPasteStorageService())),
-            "imagepdf" => new ImageToPdfView(() => this),
-            "compressor" => new PdfCompressorView(() => this),
-            "pdfeditor" => new PdfEditorView(() => this) { NavigationRequested = NavigateTo },
+                new ConversionService(), _platformServices, _quickPasteStorage, _operationHistory)),
+            "history" => new HistoryView(new HistoryViewModel(
+                _operationHistory, _quickPasteStorage, _platformServices, LoadQuickPasteNoteAsync)),
+            "imagepdf" => new ImageToPdfView(() => this, _operationHistory),
+            "compressor" => new PdfCompressorView(() => this, _operationHistory),
+            "pdfeditor" => new PdfEditorView(() => this, _operationHistory) { NavigationRequested = NavigateTo },
             "settings" => new SettingsView(),
             _ => new WorkspaceNoticeView("Unavailable", "This feature is not available in this version.")
         };
@@ -183,7 +203,17 @@ public partial class MainWindow : UrsaWindow
         return page;
     }
 
-    private static string GetPageKey(string route) => route == "history" ? "quickpaste" : route;
+    private static string GetPageKey(string route) => route;
+
+    private async Task LoadQuickPasteNoteAsync(string id)
+    {
+        NavigateTo("quickpaste");
+        if (GetPage("quickpaste") is QuickPasteView { DataContext: QuickPasteViewModel viewModel } view)
+        {
+            await viewModel.Initialization.ConfigureAwait(true);
+            await viewModel.LoadEntryByIdAsync(id).ConfigureAwait(true);
+        }
+    }
 
     private static bool IsAvailableRoute(string route) => route is
         "overview" or "markdown" or "quickpaste" or "imagepdf" or "compressor" or "pdfeditor" or "history" or "settings";

@@ -39,6 +39,7 @@
     <AvaloniaResource Include="Assets\Branding\generated\app\logo_with_slogan-1024w.png" />
     <!-- Also embed a normal URI-addressable copy; ApplicationIcon alone uses Avalonia's private default-icon key. -->
     <AvaloniaResource Include="Assets\Branding\generated\windows\app.ico" />
+    <AvaloniaResource Include="Assets\Branding\generated\tray\app.ico" />
     <None Include="runtimes\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

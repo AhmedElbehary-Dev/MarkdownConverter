@@ -6,7 +6,8 @@ Baseline behavior to retain when routes are moved. “Present” is based on cod
 |---|---|---|---|
 | Markdown PDF/DOCX/XLSX | Present | Core pipeline and `MainViewModel`; harness covers basic XLSX and PDF-or-dependency-error case only. | Preserve options, batch behavior, overwrite and output path semantics. |
 | Multi-file/drag and drop | Present | Desktop main window and view model. | Preserve validation, ordering and per-file outcomes. |
-| Quick Paste/history | Present | Core view model/storage plus tray/window. | Preserve clipboard, persistence schema/path, search/load/delete/export. |
+| Quick Paste | Present; corrected | Hosted view commands now bind to `QuickPasteView`; selected row and loaded document IDs are independent. Save/update/export/delete refresh the compatible index; stale/missing notes remain removable. | Preserve clipboard autofill, existing `MarkdownConverterPro/QuickPaste` path, IDs and JSON schema. Native Load/Delete/Save/Save & Export checks remain pending. |
+| Workspace History | Implemented | Separate hosted History page with All Activity and Saved Notes, local JSON operation records, search/tool filters/newest-first ordering, open/load/folder actions, stale output status, and non-destructive activity removal. | Record only successful conversions/exports. Quick Paste note deletion is separate and confirmed. Native search/navigation/refresh checks remain pending. |
 | PDF page editing | Present | Core editor service/view model and separate window. | Preserve all page operations; review thumbnail ownership/disposal. |
 | Image-to-PDF | Present | Service/view model/window; formats above. | Preserve picker filters, ordering and output; assess rotate/reorder changes from old branch. |
 | PDF compression | Present | Service/view model/window. Ghostscript preferred, raster fallback may lose semantics. | Presets and save/replace behavior retained; successful raster fallback is now disclosed with affected semantics. |

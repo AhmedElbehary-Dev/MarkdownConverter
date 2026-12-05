@@ -55,6 +55,7 @@
           <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,8">
             <TextBlock Text="Document Title" FontWeight="SemiBold" FontSize="14" />
             <TextBox Text="{Binding Title}" Watermark="Auto-detected from headings..." />
+            <TextBlock Text="{Binding EditorDocumentStatus}" FontSize="11" Classes="secondary" />
           </StackPanel>
 
           <!-- Wrap in border to avoid Avalonia selection bug with padded text wrapping -->
@@ -112,14 +113,16 @@
                        IsVisible="{Binding HasHistory}">
               <ListBox.ItemTemplate>
                 <DataTemplate>
-                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding CreatedAt, StringFormat='{}{0:MMM dd, yyyy}'}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                     
                     <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                      <Button Content="Load" Command="{Binding $parent[Window].((vm:QuickPasteViewModel)DataContext).LoadEntryCommand}" CommandParameter="{Binding}" Classes="flat compact" />
-                      <Button Content="Del" Command="{Binding $parent[Window].((vm:QuickPasteViewModel)DataContext).DeleteEntryCommand}" CommandParameter="{Binding}" Classes="flat compact" Foreground="#FF5555" BorderBrush="#FF5555" />
+                      <Button Content="Load" Command="{Binding $parent[QuickPasteView].((vm:QuickPasteViewModel)DataContext).LoadEntryCommand}" CommandParameter="{Binding}" Classes="flat compact" IsEnabled="{Binding FileExists}" />
+                      <Button Content="Delete" Command="{Binding $parent[QuickPasteView].((vm:QuickPasteViewModel)DataContext).DeleteEntryCommand}" CommandParameter="{Binding}" Classes="flat compact" Foreground="#FF5555" BorderBrush="#FF5555" />
                     </StackPanel>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="Saved file missing — load unavailable; stale record can be removed."
+                               FontSize="11" Foreground="#FF7777" IsVisible="{Binding IsMissing}" />
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>

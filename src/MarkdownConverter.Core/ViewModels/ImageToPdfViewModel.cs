@@ -13,6 +13,7 @@ namespace MarkdownConverter.ViewModels
     {
         private readonly ImageToPdfService _imageToPdfService;
         private readonly IUiPlatformServices _platformServices;
+        private readonly OperationHistoryService? _operationHistory;
         
         private string _statusText = "Ready";
         private bool _isProcessing;
@@ -69,10 +70,11 @@ namespace MarkdownConverter.ViewModels
         public RelayCommand RotateRightCommand { get; }
         public AsyncRelayCommand CombineToPdfCommand { get; }
 
-        public ImageToPdfViewModel(ImageToPdfService imageToPdfService, IUiPlatformServices platformServices)
+        public ImageToPdfViewModel(ImageToPdfService imageToPdfService, IUiPlatformServices platformServices, OperationHistoryService? operationHistory = null)
         {
             _imageToPdfService = imageToPdfService;
             _platformServices = platformServices;
+            _operationHistory = operationHistory;
             Images.CollectionChanged += Images_CollectionChanged;
 
             BrowseImagesCommand = new AsyncRelayCommand(BrowseImagesAsync, () => !IsProcessing);
@@ -270,6 +272,20 @@ namespace MarkdownConverter.ViewModels
                         conversionInputs,
                         outputPath);
                 });
+
+                if (_operationHistory is not null)
+                {
+                    try
+                    {
+                        await _operationHistory.RecordSuccessfulAsync(
+                            "Image to PDF", "Combine to PDF",
+                            conversionInputs.Select(input => Path.GetFileName(input.FilePath)), outputPath);
+                    }
+                    catch (Exception historyError) when (historyError is not OperationCanceledException)
+                    {
+                        System.Diagnostics.Trace.TraceError($"Could not record Image to PDF activity: {historyError.Message}");
+                    }
+                }
 
                 StatusText = $"Saved PDF to: {outputPath}";
                 await _platformServices.ShowMessageAsync("PDF successfully created!", ToastKind.Success);

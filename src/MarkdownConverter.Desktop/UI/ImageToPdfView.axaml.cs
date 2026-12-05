@@ -27,14 +27,14 @@ namespace MarkdownConverter.Desktop.UI
         {
         }
 
-        public ImageToPdfView(Func<Window?> getOwner)
+        public ImageToPdfView(Func<Window?> getOwner, OperationHistoryService? operationHistory = null)
         {
             ArgumentNullException.ThrowIfNull(getOwner);
             InitializeComponent();
             
             var platformServices = new AvaloniaUiPlatformServices(getOwner);
             var imageToPdfService = new ImageToPdfService();
-            var viewModel = new ImageToPdfViewModel(imageToPdfService, platformServices);
+            var viewModel = new ImageToPdfViewModel(imageToPdfService, platformServices, operationHistory);
             
             viewModel.Images.CollectionChanged += Images_CollectionChanged;
             

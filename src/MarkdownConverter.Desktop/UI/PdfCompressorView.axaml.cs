@@ -13,14 +13,14 @@ public partial class PdfCompressorView : UserControl
     {
     }
 
-    public PdfCompressorView(Func<Window?> getOwner)
+    public PdfCompressorView(Func<Window?> getOwner, OperationHistoryService? operationHistory = null)
     {
         ArgumentNullException.ThrowIfNull(getOwner);
         InitializeComponent();
 
         var platformServices = new AvaloniaUiPlatformServices(getOwner);
         var compressorService = new PdfCompressorService();
-        var viewModel = new PdfCompressorViewModel(compressorService, platformServices);
+        var viewModel = new PdfCompressorViewModel(compressorService, platformServices, operationHistory);
 
         DataContext = viewModel;
     }

@@ -29,6 +29,19 @@ This file preserves the independent review IDs and records the owner-confirmed m
 - **Workflow — unresolved.** The failed GitHub release run has no jobs or retained logs. The corrected AppRun quoting issue is not confirmed as the cause.
 - **Native verification — unverified.** Native screenshots, taskbar/tray behavior, installed icons, install/upgrade behavior, and hidden-window shutdown warnings were not verified. README no longer embeds the old screenshots; the image files remain historical repository artifacts.
 
+## HIS findings
+
+The eight HIS items below are the disposition mapping for the Quick Paste and workspace History correction request. Code and isolated-storage harness coverage are complete for the listed behaviors. Native UI/binding verification remains unverified because the Computer Use native pipe could not be reached (`The system cannot find the file specified`).
+
+- **HIS-01 — Quick Paste hosted command bindings: resolved in code.** Load/Delete now bind to the hosted `QuickPasteView` model. Avalonia markup compiles; native binding diagnostics and button interaction remain unverified.
+- **HIS-02 — Selected row versus loaded note identity: resolved and regression tested.** Selection does not alter `LoadedEntryId`; save updates only the document loaded in the editor. `QuickPasteViewModel_SelectionDoesNotChangeLoadedDocumentIdentity` passes.
+- **HIS-03 — Stale, missing, corrupt, and unsafe Quick Paste data: resolved and regression tested.** Missing files are marked and load gracefully; stale rows can be deleted after confirmation; malformed or traversal entries are rejected without altering the index or external files. `QuickPasteStorage_StaleEntriesRemainRemovableAndCorruptionIsPreserved` and `QuickPasteStorage_RejectsUnsafeIndexedPaths` pass.
+- **HIS-04 — Quick Paste persistence and filename/temp safety: resolved and regression tested.** Existing path, IDs and serialized fields remain compatible; index and note writes use sibling temporary files with cleanup; unique names avoid collisions; restart coverage passes. `QuickPasteStorage_SaveLoadUpdateExportDeleteAndRestart` passes.
+- **HIS-05 — Save & Export failure, collision, and refresh behavior: resolved and regression tested.** Failed save stops before folder selection/export; output names avoid existing files; temporary Markdown is cleaned; successful saves, updates, exports refresh and log. `QuickPasteViewModel_SaveFailureStopsSaveAndExport` and `QuickPasteViewModel_SaveAndExportRefreshesHistoryWithoutOverwriting` pass.
+- **HIS-06 — Dedicated History route and Saved Notes: resolved in code and model tested.** History no longer aliases Quick Paste; Saved Notes reads the existing index without migration and loads via the preserved note ID. `HistoryViewModel_SearchToolFilterAndMissingRecords` passes.
+- **HIS-07 — Successful operation recording: resolved in code and regression tested.** Markdown batch entries, Quick Paste save/update/export, Image to PDF, PDF Compressor, and PDF Editor write only after successful output. `OperationHistory_RecordsMarkdownBatchPerSuccessfulFile`, `QuickPasteViewModel_SaveAndExportRefreshesHistoryWithoutOverwriting`, and `OperationHistory_RecordsImagePdfCompressorAndEditorSuccess` pass.
+- **HIS-08 — Search, tool filter, stale outputs, open/folder/remove and safe deletion: resolved in code and model tested.** Activity is newest first; missing outputs remain removable; operation removal never deletes user files; note deletion is distinct and confirmed. `HistoryViewModel_SearchToolFilterAndMissingRecords` and `OperationHistory_PersistsAndRemovalNeverDeletesOutput` pass. Native UI checks remain pending.
+
 ## Gate
 
 Phase 2.2 prepares approved assets and their evidence only. Native tray and active-operation lifecycle checks remain outstanding unless separately performed on the target OS. Do not begin Phase 2.3 before independent review of the Phase 2.2 report.

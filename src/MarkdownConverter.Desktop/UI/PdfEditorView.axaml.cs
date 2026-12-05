@@ -25,14 +25,14 @@ namespace MarkdownConverter.Desktop.UI
         {
         }
 
-        public PdfEditorView(Func<Window?> getOwner)
+        public PdfEditorView(Func<Window?> getOwner, OperationHistoryService? operationHistory = null)
         {
             ArgumentNullException.ThrowIfNull(getOwner);
             InitializeComponent();
             
             var platformServices = new AvaloniaUiPlatformServices(getOwner);
             var pdfEditorService = new PdfEditorService();
-            var viewModel = new PdfEditorViewModel(pdfEditorService, platformServices);
+            var viewModel = new PdfEditorViewModel(pdfEditorService, platformServices, operationHistory);
             
             viewModel.Pages.CollectionChanged += Pages_CollectionChanged;
             

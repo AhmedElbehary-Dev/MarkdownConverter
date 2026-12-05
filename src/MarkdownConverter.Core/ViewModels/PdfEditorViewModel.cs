@@ -12,6 +12,7 @@ namespace MarkdownConverter.ViewModels
     {
         private readonly PdfEditorService _pdfEditorService;
         private readonly IUiPlatformServices _platformServices;
+        private readonly OperationHistoryService? _operationHistory;
         
         private string _filePath = string.Empty;
         private bool _isLoading;
@@ -99,10 +100,11 @@ namespace MarkdownConverter.ViewModels
         public AsyncRelayCommand DuplicateSelectedCommand { get; }
         public AsyncRelayCommand InsertBlankPageCommand { get; }
 
-        public PdfEditorViewModel(PdfEditorService pdfEditorService, IUiPlatformServices platformServices)
+        public PdfEditorViewModel(PdfEditorService pdfEditorService, IUiPlatformServices platformServices, OperationHistoryService? operationHistory = null)
         {
             _pdfEditorService = pdfEditorService;
             _platformServices = platformServices;
+            _operationHistory = operationHistory;
 
             BrowsePdfCommand = new AsyncRelayCommand(BrowsePdfAsync, () => !IsOperationActive);
             DeleteSelectedPagesCommand = new AsyncRelayCommand(DeleteSelectedPagesAsync, CanUseSelectedPages);
@@ -217,6 +219,7 @@ namespace MarkdownConverter.ViewModels
             try
             {
                 var outputPath = await Task.Run(() => _pdfEditorService.DeletePagesAndExport(filePath, selectedPages));
+                await RecordOperationSafelyAsync("Delete pages", filePath, outputPath);
                 ExportSuccessMessage = $"Saved to: {outputPath}";
                 StatusText = "Export successful.";
             }
@@ -236,6 +239,8 @@ namespace MarkdownConverter.ViewModels
             var filePath = FilePath;
             var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.PageNumber).ToArray();
             await RunExportActionAsync(
+                filePath,
+                "Extract pages",
                 "Exporting selected pages...",
                 () => _pdfEditorService.ExtractPagesAndExport(filePath, selectedPages)
             );
@@ -245,6 +250,8 @@ namespace MarkdownConverter.ViewModels
         {
             var filePath = FilePath;
             await RunExportActionAsync(
+                filePath,
+                "Reverse page order",
                 "Reversing page order...",
                 () => _pdfEditorService.ReverseOrderAndExport(filePath)
             );
@@ -256,6 +263,8 @@ namespace MarkdownConverter.ViewModels
             int source = int.Parse(ReplaceSourcePage);
             var filePath = FilePath;
             await RunExportActionAsync(
+                filePath,
+                "Replace page",
                 $"Replacing page {target} with page {source}...",
                 () => _pdfEditorService.ReplacePageAndExport(filePath, target, source)
             );
@@ -266,6 +275,8 @@ namespace MarkdownConverter.ViewModels
             var filePath = FilePath;
             var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.PageNumber).ToArray();
             await RunExportActionAsync(
+                filePath,
+                "Duplicate pages",
                 "Duplicating selected pages...",
                 () => _pdfEditorService.DuplicatePagesAndExport(filePath, selectedPages)
             );
@@ -276,12 +287,14 @@ namespace MarkdownConverter.ViewModels
             int idx = int.Parse(InsertBlankPageIndex);
             var filePath = FilePath;
             await RunExportActionAsync(
+                filePath,
+                "Insert blank page",
                 $"Inserting blank page at {idx}...",
                 () => _pdfEditorService.InsertBlankPageAndExport(filePath, idx)
             );
         }
 
-        private async Task RunExportActionAsync(string statusText, Func<string> exportFunc)
+        private async Task RunExportActionAsync(string inputPath, string action, string statusText, Func<string> exportFunc)
         {
             IsExporting = true;
             RaiseAllCanExecuteChanged();
@@ -291,6 +304,7 @@ namespace MarkdownConverter.ViewModels
             try
             {
                 var outputPath = await Task.Run(exportFunc);
+                await RecordOperationSafelyAsync(action, inputPath, outputPath);
                 ExportSuccessMessage = $"Saved to: {outputPath}";
                 StatusText = "Export successful.";
             }
@@ -302,6 +316,20 @@ namespace MarkdownConverter.ViewModels
             {
                 IsExporting = false;
                 RaiseAllCanExecuteChanged();
+            }
+        }
+
+        private async Task RecordOperationSafelyAsync(string action, string inputPath, string outputPath)
+        {
+            if (_operationHistory is null) return;
+            try
+            {
+                await _operationHistory.RecordSuccessfulAsync(
+                    "PDF Editor", action, [Path.GetFileName(inputPath)], outputPath);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                System.Diagnostics.Trace.TraceError($"Could not record PDF Editor activity: {ex.Message}");
             }
         }
     }
